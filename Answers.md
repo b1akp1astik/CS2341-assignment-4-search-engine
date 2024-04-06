@@ -3,7 +3,7 @@
 **Complete this document, commit your changes to Github and submit the repository URL to Canvas.** Keep your answers short and precise.
 
 Names of all team members:
-
+Harley Gribble
 
 
 
@@ -28,6 +28,8 @@ Weekly milestones/tasks. Set out a plan at the beginning and then record when yo
 
 | Task        | Planned completion | Actual completion | Time spent in hrs by X | Time spent in hrs by Y |
 | ----------- | :-----------------:| :---------------: | :--------------------: | :--------------------: |
+| x           | Nov 7              | Nov 6             | 8.5                    | 0                      |
+| x           | Nov 3              | Nov 6             | 8.5                    | 0                      |
 | x           | Nov 3              | Nov 6             | 8.5                    | 0                      |
 
 
