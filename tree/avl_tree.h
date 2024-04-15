@@ -233,6 +233,7 @@ private:
             // A. No children: Just remove the node.
             delete t;
             t = nullptr;
+            balance(root);
 
         } else if (t->left != nullptr && t->right != nullptr)
         {
@@ -244,14 +245,14 @@ private:
             replacement->left = t->left;
             delete t;
             t = replacement;
-            balance(t);
+            balance(root);
 
         } else {
             // B. One child case: replace the node with the only child.
             AvlNode *oldNode = t;
             t = (t->left != nullptr) ? t->left : t->right;
             delete oldNode;
-            balance(t);
+            balance(root);
         }
 
         // don't forget to balance the AVL tree after the deletion!
