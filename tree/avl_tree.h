@@ -347,7 +347,7 @@ private:
         // all systems (Windows!?!) and all types of output devices.
         std::cout << (isRight ? "├──" : "└──");
         // print the value of the node
-        std::cout << node->key << std::endl;
+        std::cout << node->key << ", " << node->value << std::endl;
 
         // enter the next tree level - left and right branch
         prettyPrintTree(prefix + (isRight ? "│   " : "    "), node->right, true);

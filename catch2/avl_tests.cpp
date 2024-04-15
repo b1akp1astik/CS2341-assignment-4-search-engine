@@ -178,8 +178,14 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         double data[] = {24.3, 22.0, 23.8, 17.7, 0.0};
 
         for (auto &d : data)
-        {
-            t.insert(d, "");
+        {   
+            int x = d;
+            char y = 'a';
+            y += x;
+            std:string s = "";
+            s += y;
+            s+=y;
+            t.insert(d, s);
             REQUIRE(t.find(d).height < 2);
         }
 
