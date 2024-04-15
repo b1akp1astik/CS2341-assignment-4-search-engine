@@ -1,3 +1,4 @@
+//implement iterator
 #ifndef AVL_TREE_H
 #define AVL_TREE_H
 
@@ -243,12 +244,14 @@ private:
             replacement->left = t->left;
             delete t;
             t = replacement;
+            balance(t);
 
         } else {
             // B. One child case: replace the node with the only child.
             AvlNode *oldNode = t;
             t = (t->left != nullptr) ? t->left : t->right;
             delete oldNode;
+            balance(t);
         }
 
         // don't forget to balance the AVL tree after the deletion!

@@ -182,7 +182,7 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
             int x = d;
             char y = 'a';
             y += x;
-            std:string s = "";
+            std::string s = "";
             s += y;
             s+=y;
             t.insert(d, s);
