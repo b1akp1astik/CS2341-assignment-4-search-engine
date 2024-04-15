@@ -1,9 +1,18 @@
 #include <iostream>
 
+#include "catch2/catch_tests.h"
+
 using namespace std;
 
-int main()
+int main(int argc, char **argv)
 {
+
+    if(argc == 1){
+        CatchTests();
+        return 0;
+    }
+    else{
+    cout << argv[1] << "not implemented";
     cout << "Usage:\n"
          << "\tIndex all files in <directory> and store the index in one or several files:\n"
          << "\tsupersearch index <directory>\n\n"
@@ -12,6 +21,9 @@ int main()
          << "\tStart a simple text-based user interface that lets the user create an index,\n\tsave/load the index and perform multiple queries:\n"
          << "\tsupersearch ui\n\n";
 
+    
+
     cout << "supersearch not implemented yet." << endl; 
+    }
     return 0;
 }

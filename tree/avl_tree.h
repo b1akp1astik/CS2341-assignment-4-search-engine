@@ -14,20 +14,22 @@ using namespace std;
  * @brief This implementation is based on the unbalanced binary search tree and adds hight information
  * to the nodes and a balance function to perform the needed rotations.
  */
-template <typename Comparable>
+template <typename Comparable, typename Valuetype>
 class AvlTree
 {
 private:
+    typedef pair<Comparable, Valuetype> entry;
     struct AvlNode
     {
-        Comparable key;
-        Comparable value; //added value for mapping
-        AvlNode *left;
-        AvlNode *right;
+        Comparable key;//unique value for sorting and identification
+        Valuetype value;//associated contents of key
+        entry map = std::make_pair(key, value);
+        AvlNode *left;//left child
+        AvlNode *right;//right child
         int height; // Height of the node used for balancing
 
-        AvlNode(const Comparable &theKey, AvlNode *lt, AvlNode *rt, int h)
-            : key{theKey}, left{lt}, right{rt}, height{h} {}
+        AvlNode(const Comparable &theKey, const Valuetype &theValue, AvlNode *lt, AvlNode *rt, int h)
+            : key{theKey}, value{theValue}, left{lt}, right{rt}, height{h} {}
     };
 
     AvlNode *root;
@@ -76,6 +78,14 @@ public:
         return contains(x, root);
     }
 
+    /// @brief searches tree for node containing passed key
+    /// @param x is key of node to search for
+    /// @return returns by reference the corresponding node
+    AvlNode& find(const Comparable &x) const
+    {
+        return find(x, root);
+    }
+
     /**
      * Test if the tree is logically empty.
      * Return true if empty, false otherwise.
@@ -104,9 +114,15 @@ public:
     /**
      * Insert x into the tree; duplicates are ignored.
      */
-    void insert(const Comparable &x)
+    void insert(const Comparable &x, const Valuetype &y)
     {
-        insert(x, root);
+        insert(x, y, root);
+    }
+
+    Valuetype& operator[](const Comparable& key){
+        // if key is not present in tree, then it creates a new node, and returns the value at that node
+        // if the key is present, then it just returns the already existing value at that node
+        return bracketHelper(this->root, key);
     }
 
     /**
@@ -117,6 +133,7 @@ public:
         remove(x, root);
     }
 
+    
 #ifdef DEBUG
     /**
      * Check if the tree is balanced and that the height of the nodes is correct.
@@ -138,18 +155,18 @@ private:
      * t is the node that roots the subtree.
      * Set the new root of the subtree.
      */
-    void insert(const Comparable &x, AvlNode *&t)
+    void insert(const Comparable &x, const Valuetype &y, AvlNode *&t)
     {
-        if (t == nullptr)
-        {
-            t = new AvlNode{x, nullptr, nullptr, 0};
+        if (t == nullptr){
+        
+            t = new AvlNode{x, y, nullptr, nullptr, 0};
             return; // a single node is always balanced
         }
 
         if (x < t->key)
-            insert(x, t->left);
+            insert(x, y, t->left);
         else if (t->key < x)
-            insert(x, t->right);
+            insert(x, y, t->right);
         else
         {
         } // Duplicate; do nothing
@@ -158,6 +175,30 @@ private:
         // once at node the where the tree got imbalanced (called node alpha in the textbook)
         // and update the height all the way back up the tree.
         balance(t);
+    }
+    
+    Valuetype& bracketHelper(AvlNode *&t, const Comparable &x)
+    {
+        if (t == nullptr)
+        {
+            t = new AvlNode{x, Valuetype{}, nullptr, nullptr, 0};
+            return t->value; // a single node is always balanced
+        }
+
+        if (x < t->key){
+            Valuetype& temp = bracketHelper(t->left, x);
+            balance(t);
+            return temp;
+        }
+        else if (t->key < x){
+            Valuetype& temp = bracketHelper(t->right, x);
+            balance(t);
+            return temp;
+        }
+        else
+        {
+            return t->value;
+        } // Duplicate; do nothing
     }
 
     /**
@@ -168,11 +209,73 @@ private:
      */
     void remove(const Comparable &x, AvlNode *&t)
     {
-        throw std::runtime_error("Not implemented yet!");
         // same as in a binary search tree
+         // Recursively find the node to delete using binary search.
+        if (t == nullptr)
+            return; // Item not found; do nothing
+
+        // must be in left subtree
+        if (x < t->key)
+            return remove(x, t->left);
+
+        // must be in right subtree
+        if (t->key < x)
+            return remove(x, t->right);
+
+        // we get here only for t->key == x!!!
+        // Do the deletion
+
+        // Cases:
+
+        if (t->left == nullptr && t->right == nullptr)
+        {
+            // A. No children: Just remove the node.
+            delete t;
+            t = nullptr;
+
+        } else if (t->left != nullptr && t->right != nullptr)
+        {
+            // C. Two children case: replace node with the smallest node in the right subtree.
+            AvlNode *replacement = unlinkMinNode(t->right); // recursively find and unlink the smallest node in the right subtree
+
+            // relink the replacement node in place of t (use t's children, delete the node t and link replacement instead)
+            replacement->right = t->right;
+            replacement->left = t->left;
+            delete t;
+            t = replacement;
+
+        } else {
+            // B. One child case: replace the node with the only child.
+            AvlNode *oldNode = t;
+            t = (t->left != nullptr) ? t->left : t->right;
+            delete oldNode;
+        }
 
         // don't forget to balance the AVL tree after the deletion!
     }
+
+        AvlNode *unlinkMinNode(AvlNode *&t)
+    {
+        // special case: no root node
+        if (t == nullptr)
+            return nullptr;
+
+        // base case: we have reached the minimum node
+        if (t->left == nullptr)
+        {
+            AvlNode *min = t;
+            // break the link in the parent node (this works because t is a reference) to unlink the node from the tree. 
+            // Note: The minimum can have a right child node which needs to go back in the tree!
+            t = min->right;
+            
+            // return the found minimum node
+            return min;
+        }
+
+        // recursively traverse down left (smaller values)
+        return unlinkMinNode(t->left);
+    }
+
 
     /**
      * Internal method to check if x is found in a subtree rooted at t.
@@ -188,6 +291,19 @@ private:
             return contains(x, t->left);
         else
             return contains(x, t->right);
+    }
+
+        AvlNode& find(const Comparable &x, AvlNode *t) const
+    {
+        if (t == nullptr)
+            throw std::out_of_range("Key not found");
+
+        if (x == t->key)
+            return *t; // Element found.
+        else if (x < t->key)
+            return find(x, t->left);
+        else
+            return find(x, t->right);
     }
 
     /**
@@ -212,7 +328,7 @@ private:
         if (t == nullptr)
             return nullptr;
 
-        return new AvlNode{t->key, clone(t->left), clone(t->right), t->height};
+        return new AvlNode{t->key, t->value, clone(t->left), clone(t->right), t->height};
     }
 
     /**

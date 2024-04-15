@@ -11,9 +11,13 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 add_compile_options(-Wall -Wextra -pedantic)
 
 add_executable(rapidJSONExample rapidJSONExample.cpp)
-add_executable(supersearch main.cpp)
+add_executable(supersearch main.cpp tree/avl_tree.h catch2/catch_tests.cpp)
 
 # this makes sure we also link rapidjson
 target_include_directories(rapidJSONExample PRIVATE rapidjson/)
+
+include(CTest)
+add_executable(tests_avl catch2/avl_tests.cpp)
+add_test(NAME TestAVL COMMAND tests_avl)
 
 set(CMAKE_VERBOSE_MAKEFILE OFF)
