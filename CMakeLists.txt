@@ -11,18 +11,22 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 add_compile_options(-Wall -Wextra -pedantic)
 
 add_executable(rapidJSONExample rapidJSONExample.cpp)
-add_executable(supersearch main.cpp tree/avl_tree.h catch2/catch_tests.cpp)
+add_executable(supersearch main.cpp tree/avl_tree.h catch2/catch_tests.cpp search_engine/SuperSearch.h)
+
 
 # this makes sure we also link rapidjson
 target_include_directories(rapidJSONExample PRIVATE rapidjson/)
 
 
-add_library(porter2-stemmer ../porter2_stemmer/porter2_stemmer.cpp)
+add_library(porter2-stemmer ../utils/porter2_stemmer/porter2_stemmer.cpp)
 target_include_directories(porter2-stemmer PUBLIC ${PROJECT_SOURCE_DIR})
 target_compile_options(porter2-stemmer PUBLIC ${STDOPT})
 
+
+target_link_libraries(supersearch porter2-stemmer)
+
 include(CTest)
-add_executable(tests_avl tree/avl_tests.cpp ../porter2_stemmer/porter2_stemmer.cpp ../porter2_stemmer/porter2_stemmer.h)
+add_executable(tests_avl tree/avl_tests.cpp)
 add_test(NAME TestAVL COMMAND tests_avl)
 add_executable(tests_index database/database_tests.cpp)
 add_test(NAME TestIndex COMMAND tests_index)
