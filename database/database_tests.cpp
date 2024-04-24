@@ -4,7 +4,7 @@
 #include "../catch2/catch.hpp"
 #include "../database/index_handler.h"
 #include "../database/document_parser.h"
-#include "../porter2_stemmer/porter2_stemmer.h"
+#include "../utils/utils.h"
 #include <chrono>
 
 

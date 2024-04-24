@@ -18,6 +18,8 @@ You will create three indices:
 
 class Index_Handler
 {
+    typedef std::unordered_map<std::string, json_article> Documents;
+
 private:
     Index theIndex;
     Document_Parser theDocParser;
@@ -26,6 +28,8 @@ public:
     ~Index_Handler();
     void buildIndex(std::string);
     void printStats();
+    Index& accessIndex();
+    Documents& getDocs();
 };
 
 Index_Handler::Index_Handler()
@@ -55,6 +59,15 @@ void Index_Handler::buildIndex(std::string folderName){
 void Index_Handler::printStats(){
     std::string stats = theDocParser.getStats();
     std::cout << stats << std::endl;
+}
+
+
+Index& Index_Handler::accessIndex(){
+    return theIndex;
+}
+
+Index_Handler::Documents& Index_Handler::getDocs(){
+    return theDocParser.getDocs();
 }
 
 

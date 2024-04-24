@@ -30,12 +30,8 @@ document frequency metric), and/or a combination of several metrics.*/
 #include <iostream>
 #include <sstream>
 #include <fstream>
-#include "../rapidjson/document.h"
-#include "../rapidjson/istreamwrapper.h"
-#include "stop_words.h"
-#include "json_article.h"
-#include "index.h"
-#include "../porter2_stemmer/porter2_stemmer.h"
+#include "../database/index.h"
+#include "../utils/utils.h"
 
 class Document_Parser
 {
@@ -61,12 +57,6 @@ public:
     Documents &getDocs();
 
     std::string getStats();
-
-    void toLower(std::string &);
-
-    void strip(std::string &);
-
-    void clean(std::string &);
 };
 
 Document_Parser::Document_Parser(Index &i)
@@ -141,7 +131,7 @@ void Document_Parser::buildDocument(const std::string &fileName)
 
     while (iss >> word)
     {
-        clean(word);
+        utils::clean(word);
         if (stopwords.stopWords.find(word) == stopwords.stopWords.end())
         {
             Porter2Stemmer::stem(word);
@@ -161,40 +151,6 @@ Document_Parser::Documents &Document_Parser::getDocs()
 std::string Document_Parser::getStats()
 {
     return "Files Processed: " + std::to_string(filesProcessed) + "\n" + "Words Processed: " + std::to_string(wordsProcessed);
-}
-
-void Document_Parser::toLower(std::string &s)
-{
-    for (char &i : s)
-    {
-        i = tolower(i);
-    }
-}
-
-void Document_Parser::strip(std::string &s)
-{
-    std::string newString;
-    for (auto &it : s)
-    {
-        if (std::isalpha(it))
-        {
-            newString += it;
-        }
-    }
-    s = newString;
-}
-
-void Document_Parser::clean(std::string &s)
-{
-    std::string newString;
-    for (char &it : s)
-    {
-        if (std::isalpha(it))
-        {
-            newString += tolower(it);
-        }
-    }
-    s = newString;
 }
 
 #endif

@@ -1,15 +1,19 @@
 #include <iostream>
 
 #include "catch2/catch_tests.h"
+#include "search_engine/SuperSearch.h"
 
 using namespace std;
 
 int main(int argc, char **argv)
 {
-
     if(argc == 1){
         CatchTests();
         return 0;
+    }
+    else if(argc == 2){
+    SuperSearch search(argv[1]);
+    search.startUI();
     }
     else{
     cout << argv[1] << "not implemented";
