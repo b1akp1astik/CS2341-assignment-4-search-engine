@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <iostream>
+#include <unordered_map>
 
 using namespace std;
 
@@ -18,19 +19,24 @@ using namespace std;
 template <typename Comparable, typename Valuetype>
 class AvlTree
 {
+typedef std::unordered_map<Valuetype, size_t> Values;
 private:
-    typedef pair<Comparable, Valuetype> entry;
     struct AvlNode
     {
-        Comparable key;//unique value for sorting and identification
-        Valuetype value;//associated contents of key
-        entry map = std::make_pair(key, value);
+        Comparable key;//unique value for sorting and identification (in this csae it is the words/orgs/people)
+        Values values;//associated contents of key(a set of doc ID's that contain the keys)
         AvlNode *left;//left child
         AvlNode *right;//right child
         int height; // Height of the node used for balancing
 
         AvlNode(const Comparable &theKey, const Valuetype &theValue, AvlNode *lt, AvlNode *rt, int h)
-            : key{theKey}, value{theValue}, left{lt}, right{rt}, height{h} {}
+            : key{theKey}, left{lt}, right{rt}, height{h} {
+                values[theValue] = 1;
+            }
+
+        AvlNode(const Comparable &theKey, const Values &theValues, AvlNode *lt, AvlNode *rt, int h)
+            : key{theKey}, values{theValues}, left{lt}, right{rt}, height{h} {
+            }
     };
 
     AvlNode *root;
@@ -120,7 +126,7 @@ public:
         insert(x, y, root);
     }
 
-    Valuetype& operator[](const Comparable& key){
+    Values& operator[](const Comparable& key){
         // if key is not present in tree, then it creates a new node, and returns the value at that node
         // if the key is present, then it just returns the already existing value at that node
         return bracketHelper(this->root, key);
@@ -169,8 +175,16 @@ private:
         else if (t->key < x)
             insert(x, y, t->right);
         else
-        {
-        } // Duplicate; do nothing
+        {   
+            auto it = t->values.find(y);
+            if(it != t->values.end()){
+                t->values[y]++;
+            }
+            else{
+            t->values[y] = 1;
+            return;
+            }
+        }
 
         // This will call balance on the way back up the tree. It will only balance
         // once at node the where the tree got imbalanced (called node alpha in the textbook)
@@ -178,27 +192,27 @@ private:
         balance(t);
     }
     
-    Valuetype& bracketHelper(AvlNode *&t, const Comparable &x)
+    Values& bracketHelper(AvlNode *&t, const Comparable &x)
     {
         if (t == nullptr)
         {
             t = new AvlNode{x, Valuetype{}, nullptr, nullptr, 0};
-            return t->value; // a single node is always balanced
+            return t->values; // a single node is always balanced
         }
 
         if (x < t->key){
-            Valuetype& temp = bracketHelper(t->left, x);
+            Values& temp = bracketHelper(t->left, x);
             balance(t);
             return temp;
         }
         else if (t->key < x){
-            Valuetype& temp = bracketHelper(t->right, x);
+            Values& temp = bracketHelper(t->right, x);
             balance(t);
             return temp;
         }
         else
         {
-            return t->value;
+            return t->values;
         } // Duplicate; do nothing
     }
 
@@ -332,7 +346,7 @@ private:
         if (t == nullptr)
             return nullptr;
 
-        return new AvlNode{t->key, t->value, clone(t->left), clone(t->right), t->height};
+        return new AvlNode{t->key, t->values, clone(t->left), clone(t->right), t->height};
     }
 
     /**
@@ -351,7 +365,11 @@ private:
         // all systems (Windows!?!) and all types of output devices.
         std::cout << (isRight ? "├──" : "└──");
         // print the value of the node
-        std::cout << node->key << ", " << node->value << std::endl;
+        std::string myValues = "";
+        for (const auto& pair : node->values) {
+        myValues += pair.first + " ";
+    }
+        std::cout << node->key << ", " << myValues << std::endl;
 
         // enter the next tree level - left and right branch
         prettyPrintTree(prefix + (isRight ? "│   " : "    "), node->right, true);

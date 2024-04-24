@@ -8,3 +8,54 @@ You will create three indices:
 1. Create and maintain the main index for terms (words) in the documents.
 2. Create and maintain an additional index for ORGANIZATION entities 
 3. Create and maintain an additional index an index of PERSON entities. */
+
+#ifndef INDEX_HANDLER_H
+#define INDEX_HANDLER_H
+
+#include "index.h"
+#include "document_parser.h"
+
+
+class Index_Handler
+{
+private:
+    Index theIndex;
+    Document_Parser theDocParser;
+public:
+    Index_Handler();
+    ~Index_Handler();
+    void buildIndex(std::string);
+    void printStats();
+};
+
+Index_Handler::Index_Handler()
+: theDocParser{theIndex}
+{
+}
+
+Index_Handler::~Index_Handler()
+{
+}
+
+void Index_Handler::buildIndex(std::string folderName){
+    theIndex.words.makeEmpty();
+    theIndex.orgs.makeEmpty();
+    theIndex.people.makeEmpty();
+    theDocParser.processDocuments(folderName);
+    for(const auto &docs : theDocParser.getDocs()){
+        for(const auto &orgs : docs.second.orgs){
+            theIndex.orgs.insert(orgs, docs.first);
+        }
+        for(const auto &peop : docs.second.people){
+            theIndex.people.insert(peop, docs.first);
+        }
+    }
+}
+
+void Index_Handler::printStats(){
+    std::string stats = theDocParser.getStats();
+    std::cout << stats << std::endl;
+}
+
+
+#endif

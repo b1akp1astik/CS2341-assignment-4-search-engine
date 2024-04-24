@@ -31,3 +31,17 @@ and will operate like a map (see https://en.cppreference.com/w/cpp/container/map
 can be a list of documents.
 In other words, you’ll have 3 AVL Trees: one for the main index of words, one for organizations, and lastly, one for
 persons.*/
+
+#ifndef INDEX_H
+#define INDEX_H
+
+#include "../tree/avl_tree.h"
+
+struct Index
+{
+    AvlTree<std::string, std::string> orgs;
+    AvlTree<std::string, std::string> people;
+    AvlTree<std::string, std::string> words;
+};
+
+#endif

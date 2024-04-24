@@ -1,7 +1,7 @@
 // valgrind check successful no memory leaks
 #define CATCH_CONFIG_MAIN
 // #define DEBUG //tested succesful and commented out for print clarity
-#include "catch.hpp"
+#include "../catch2/catch.hpp"
 #include "../tree/avl_tree.h"
 
 TEST_CASE("Check that the Map works", "[avl_tree.h]")
@@ -13,7 +13,7 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         REQUIRE(testTree.isEmpty());
         testTree.insert(5, 8);
         REQUIRE(testTree.contains(5));
-        REQUIRE(testTree[5] == 8);
+        REQUIRE(testTree[5].count(8) > 0);
     }
 
     SECTION("testing isEmpty()")
@@ -52,16 +52,16 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         testTree.insert(3, "maybe");
         testTree.insert(4, "so");
         testTree.insert(5, "wow");
-        REQUIRE(testTree[3] == "maybe");
-        REQUIRE(testTree[5] == "wow");
-        REQUIRE(testTree[1] == "yes");
-        REQUIRE(testTree[2] == "no");
-        REQUIRE(testTree[4] == "so");
-        testTree[6] = "nice";
+        REQUIRE(testTree[3].count("maybe") > 0);
+        REQUIRE(testTree[5].count("wow") > 0);
+        REQUIRE(testTree[1].count("yes") > 0);
+        REQUIRE(testTree[2].count("no") > 0);
+        REQUIRE(testTree[4].count("so") > 0);
+        testTree[6].insert({"nice",1});
         REQUIRE(testTree.contains(6));
-        REQUIRE(testTree[6] == "nice");
-        REQUIRE_FALSE(testTree[1] == "no");
-        REQUIRE(testTree[8] == "");
+        REQUIRE(testTree[6].count("nice") > 0);
+        REQUIRE_FALSE(testTree[1].count("no") > 0);
+        REQUIRE(testTree[8].count("") > 0);
     }
 
     SECTION("testing copy constructor and isEmpty() with empty tree")
@@ -86,9 +86,9 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         REQUIRE(copyTree.contains(3));
         REQUIRE(copyTree.contains(4));
         REQUIRE(copyTree.contains(5));
-        REQUIRE(copyTree[3] == "maybe");
-        REQUIRE(copyTree[5] == "wow");
-        REQUIRE(copyTree[1] == "yes");
+        REQUIRE(copyTree[3].count("maybe") > 0);
+        REQUIRE(copyTree[5].count("wow") > 0);
+        REQUIRE(copyTree[1].count("yes") > 0);
         REQUIRE_FALSE(testTree.isEmpty());
         REQUIRE_FALSE(copyTree.isEmpty());
     }
@@ -107,9 +107,9 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         REQUIRE(equalTree.contains(3));
         REQUIRE(equalTree.contains(4));
         REQUIRE(equalTree.contains(5));
-        REQUIRE(equalTree[3] == "maybe");
-        REQUIRE(equalTree[5] == "wow");
-        REQUIRE(equalTree[1] == "yes");
+        REQUIRE(equalTree[3].count("maybe") > 0);
+        REQUIRE(equalTree[5].count("wow") > 0);
+        REQUIRE(equalTree[1].count("yes") > 0);
         REQUIRE_FALSE(testTree.isEmpty());
         REQUIRE_FALSE(equalTree.isEmpty());
     }
@@ -122,11 +122,20 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         testTree.insert(3, "maybe");
         testTree.insert(4, "so");
         testTree.insert(5, "wow");
-        REQUIRE(testTree.find(1).value == "yes");
-        REQUIRE(testTree.find(2).value == "no");
-        REQUIRE(testTree.find(3).value == "maybe");
-        REQUIRE(testTree.find(4).value == "so");
-        REQUIRE(testTree.find(5).value == "wow");
+        REQUIRE(testTree.find(1).values.count("yes") > 0);
+        REQUIRE(testTree.find(2).values.count("no") > 0);
+        REQUIRE(testTree.find(3).values.count("maybe") > 0);
+        REQUIRE(testTree.find(4).values.count("so") > 0);
+        REQUIRE(testTree.find(5).values.count("wow") > 0);
+    }
+
+    SECTION("Testing insert with duplicate values"){
+        AvlTree<int, int> testTree;
+        testTree.insert(1,1);
+        testTree.insert(1,2);
+        testTree.insert(1,3);
+        testTree.insert(1,4);
+        REQUIRE(testTree[1].size() == 4);
     }
 
     SECTION("testing makeEmpty() function")
@@ -200,5 +209,21 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
             testTree.insert(j, i);
             REQUIRE(testTree.find(j).height < 2);
         }
+    } 
+
+    SECTION("Testing Nested Map"){
+        AvlTree<std::string, std::string> testTree;
+        testTree.insert("yes", "123");
+        testTree.insert("yes", "123");
+        testTree.insert("yes", "456");
+        REQUIRE(testTree["yes"]["123"] == 2);
+        REQUIRE(testTree["yes"].size() == 2);
+        testTree["hello"]["234"];
+        REQUIRE(testTree["hello"]["234"] == 0);
+        testTree["no"]["567"] = 5;
+        REQUIRE(testTree["no"]["567"] == 5);
+
+        testTree.prettyPrintTree();
+
     }
 }
