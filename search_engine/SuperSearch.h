@@ -38,6 +38,7 @@ SuperSearch::~SuperSearch()
 
 void SuperSearch::startUI()
 {
+    system("clear");
     std::cout << "// Welcome to Moogle - the premier destination for your JSON searching needs"
               << "\n // Designed by Trae Gribble - Final Project: CS2341 - Spring 2024\n"
               << std::endl;
@@ -96,27 +97,30 @@ void SuperSearch::startUI()
 
 void SuperSearch::buildDataBaseJSON()
 {
+    
+    system("clear");
     std::cout << "Building Database" << std::endl;
     std::chrono::duration<double> time;
     auto start = std::chrono::high_resolution_clock::now();
     theIndex.buildIndex(jsonFolderName); // build index from json
     auto end = std::chrono::high_resolution_clock::now();
     time = end - start;
-    std::cout << "Database complete (Time: " << time.count() << " seconds)\nEnjoy moogling!" << std::endl;
+    std::cout << "Database complete (Time: " << time.count() << " seconds)\nEnjoy moogling!\n" << std::endl;
 }
 
 void SuperSearch::performQuery()
 {
     while(true)
     {
+        system("clear");
         std::cout << "Moogling service:" << std::endl;
-        std::cout << "You may enter \"ORGS:<word>\" or \"PEOPLE:<word>\" to search for specefic categories" << std::endl;
+        std::cout << "You may enter \"ORG:<word>\" or \"PEOPLE:<word>\" to search for specefic categories" << std::endl;
         std::cout << "You may also type anything else you like and see what we can find. Let's get moogling!" << std::endl;
         std::cout << "\nPlease enter your search or -1 to return to main menu: ";
         std::string query;
 
         std::cin >> query;
-        std::cout << std::endl;
+        system("clear");
         if (query == "-1")
         {
             return;
@@ -131,7 +135,7 @@ void SuperSearch::performQuery()
         auto end = std::chrono::high_resolution_clock::now();
         time = end - start;
         std::cout << "Query complete.\n"
-                  << result.size() << " results found in " << time.count() << " seconds" << std::endl;
+                  << result.size() << " results found in " << time.count() << " seconds\n" << std::endl;
 
         std::cout << "Displaying top 15 results: " << std::endl;
         int i = 1;
@@ -141,25 +145,28 @@ void SuperSearch::performQuery()
             if (i > 15)
                 break;
         }
+        cout << std::endl;
 
-        while (true)
+        bool check = true;
+        while (check)
         {
             cout << "what else can I help you with?" << std::endl
                  << "1. View article\n"
                  << "2. Perform another search\n"
                  << "3. Return to main menu\n"
-                 << "Please enter a number" << std::endl;
+                 << "Please enter a number: ";
 
             int choice;
             std::cin >> choice;
-
+            system("clear");
             switch (choice)
             {
             case 1:
-                std::cout << "not implemented"; // print article
+                std::cout << "not implemented" << std::endl; // print article
                     break;
 
             case 2:
+            check = false;
                 break;
 
             case 3:
