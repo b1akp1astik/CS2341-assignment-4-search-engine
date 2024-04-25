@@ -56,7 +56,13 @@ public:
 
     Documents &getDocs();
 
+    void saveDocsToDisk(std::string);
+
+    void loadDocsFromDisk(std::string);
+
     std::string getStats();
+
+    void printDoc(std::string);
 };
 
 Document_Parser::Document_Parser(Index &i)
@@ -148,9 +154,95 @@ Document_Parser::Documents &Document_Parser::getDocs()
     return documents;
 }
 
+void Document_Parser::saveDocsToDisk(std::string fileName)
+{
+    std::ofstream out(fileName);
+    if (!out.is_open())
+    {
+        std::cout << "Error: Unable to open file " << fileName << std::endl;
+        return;
+    }
+
+    for (const auto &docs : documents)
+    {
+        out << docs.first << "\n";
+        json_article curr = docs.second;
+        out << curr.filename << "\n"
+            << curr.author << "\n"
+            << curr.title << "\n";
+        for (const auto &people : curr.people)
+        {
+            std::string person = people;
+            utils::cleanSpec(person);
+            out << person << " ";
+        }
+        out << std::endl;
+        for (const auto &orgs : curr.orgs)
+        {
+            std::string org = orgs;
+            utils::cleanSpec(org);
+            out << org << " ";
+        }
+        out << std::endl;
+    }
+
+    out.close();
+}
+
+void Document_Parser::loadDocsFromDisk(std::string fileName){
+    documents.clear();
+    std::ifstream in(fileName);
+    if(!in.is_open())
+    {
+        std::cout << "Error: Unable to open file " << fileName << std::endl;
+        return;
+    }
+    while(!in.eof()){
+        json_article curr;
+        std::getline(in, curr.id);
+        std::getline(in, curr.filename);
+        std::getline(in, curr.author);
+        std::getline(in, curr.title);
+        
+        std::string line;
+        std::getline(in, line);
+        std::istringstream peopleiss(line);
+        std::string word;
+        while(peopleiss >> word){
+            curr.people.push_back(word);
+        }
+        std::getline(in, line);
+        std::istringstream orgiss(line);
+        while (orgiss >> word)
+        {
+            curr.orgs.push_back(word);
+        }
+        documents.emplace(curr.id,curr);
+    }
+}
+
 std::string Document_Parser::getStats()
 {
     return "Files Processed: " + std::to_string(filesProcessed) + "\n" + "Words Processed: " + std::to_string(wordsProcessed);
+}
+
+void Document_Parser::printDoc(std::string docID){
+    json_article curr = documents[docID];
+    system("clear");
+    cout << "// File name: " << curr.filename << std::endl;
+    cout << "Title: " << curr.title << std::endl;
+    cout << "Author: " << curr.author << std::endl;
+
+    std::ifstream in;
+    in.open(curr.filename);
+    if (!in.is_open())
+    {
+        std::cout << "Error opening " << curr.filename << "\n";
+    }
+    rapidjson::IStreamWrapper isw(in);
+    rapidjson::Document d;
+    d.ParseStream(isw);
+    std::cout << d["text"].GetString() << std::endl;
 }
 
 #endif

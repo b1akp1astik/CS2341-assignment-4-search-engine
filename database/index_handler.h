@@ -12,6 +12,9 @@ You will create three indices:
 #ifndef INDEX_HANDLER_H
 #define INDEX_HANDLER_H
 
+#include <string>
+#include <iostream>
+#include <sstream>
 #include "index.h"
 #include "document_parser.h"
 
@@ -30,6 +33,10 @@ public:
     void printStats();
     Index& accessIndex();
     Documents& getDocs();
+    void saveToDisk(std::string, std::string);
+    void buildFromDisk(std::string, std::string);
+    void clearIndex();
+    void printDoc(std::string);
 };
 
 Index_Handler::Index_Handler()
@@ -42,18 +49,23 @@ Index_Handler::~Index_Handler()
 }
 
 void Index_Handler::buildIndex(std::string folderName){
-    theIndex.words.makeEmpty();
-    theIndex.orgs.makeEmpty();
-    theIndex.people.makeEmpty();
+    clearIndex();
     theDocParser.processDocuments(folderName);
     for(const auto &docs : theDocParser.getDocs()){
         for(const auto &orgs : docs.second.orgs){
-            theIndex.orgs.insert(orgs, docs.first);
+            std::string org = orgs;
+            utils::cleanSpec(org);
+            theIndex.orgs.insert(org, docs.first);
         }
         for(const auto &peop : docs.second.people){
-            theIndex.people.insert(peop, docs.first);
+            std::string person = peop;
+            utils::cleanSpec(person);
+            theIndex.people.insert(person, docs.first);
         }
     }
+
+    theIndex.words.setInverseDocFreq(theDocParser.getDocs().size());
+
 }
 
 void Index_Handler::printStats(){
@@ -68,6 +80,41 @@ Index& Index_Handler::accessIndex(){
 
 Index_Handler::Documents& Index_Handler::getDocs(){
     return theDocParser.getDocs();
+}
+
+void Index_Handler::saveToDisk(std::string treeFile, std::string docsFile){
+    theIndex.words.saveToDisk(treeFile);
+    theDocParser.saveDocsToDisk(docsFile);
+}
+
+void Index_Handler::buildFromDisk(std::string treeFile, std::string docsFile){
+    clearIndex();
+    theDocParser.loadDocsFromDisk(docsFile);
+    theIndex.buildFromDisk(treeFile);
+
+    for(const auto &docs : theDocParser.getDocs()){
+        for(const auto &orgs : docs.second.orgs){
+            std::string org = orgs;
+            utils::cleanSpec(org);
+            theIndex.orgs.insert(org, docs.first);
+        }
+        for(const auto &peop : docs.second.people){
+            std::string person = peop;
+            utils::cleanSpec(person);
+            theIndex.people.insert(person, docs.first);
+        }
+    }
+
+}
+
+void Index_Handler::clearIndex(){
+    theIndex.words.makeEmpty();
+    theIndex.orgs.makeEmpty();
+    theIndex.people.makeEmpty();
+}
+
+void Index_Handler::printDoc(std::string uuid){
+    theDocParser.printDoc(uuid);
 }
 
 

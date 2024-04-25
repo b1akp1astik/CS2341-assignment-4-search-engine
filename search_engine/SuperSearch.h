@@ -6,6 +6,8 @@
 #include <iostream>
 #include <chrono>
 #include <thread>
+#include <cstdio>
+#include <filesystem>
 
 #include "../database/index_handler.h"
 #include "../search_engine/query_processor.h"
@@ -25,6 +27,9 @@ public:
     void startUI();
     void buildDataBaseJSON();
     void performQuery();
+    void saveIndexToDisk();
+    void buildIndexFromDisk();
+    void clearData();
 };
 
 SuperSearch::SuperSearch(std::string folder)
@@ -42,7 +47,7 @@ void SuperSearch::startUI()
     std::cout << "// Welcome to Moogle - the premier destination for your JSON searching needs"
               << "\n // Designed by Trae Gribble - Final Project: CS2341 - Spring 2024\n"
               << std::endl;
-    while (true)
+    do
     {
         int choice;
         std::cout << "enter a number: " << std::endl;
@@ -55,7 +60,15 @@ void SuperSearch::startUI()
         std::cout << "7. clear data" << std::endl;
         std::cout << "8. end program" << std::endl;
 
-        std::cin >> choice;
+        if (!(std::cin >> choice))
+        {
+            system("clear");
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cerr << "Please enter a number.\n"
+                      << std::endl;
+            continue;
+        }
         std::cout << std::endl;
 
         switch (choice)
@@ -65,7 +78,7 @@ void SuperSearch::startUI()
             break;
 
         case 2:
-            std::cout << "Not implememnted" << std::endl; // build index from disk
+            buildIndexFromDisk(); // build index from disk
             break;
 
         case 3:
@@ -77,7 +90,7 @@ void SuperSearch::startUI()
             break;
 
         case 5:
-            std::cout << "Not implememnted" << std::endl; // save index to disk
+            saveIndexToDisk(); // save index to disk
             break;
 
         case 6:
@@ -85,19 +98,19 @@ void SuperSearch::startUI()
             break;
 
         case 7:
-            return; // clears data
+            clearData(); // clears data
             break;
 
         case 8:
+            system("clear");
             return; // exit
             break;
         }
-    }
+    } while (true);
 }
 
 void SuperSearch::buildDataBaseJSON()
 {
-    
     system("clear");
     std::cout << "Building Database" << std::endl;
     std::chrono::duration<double> time;
@@ -105,24 +118,33 @@ void SuperSearch::buildDataBaseJSON()
     theIndex.buildIndex(jsonFolderName); // build index from json
     auto end = std::chrono::high_resolution_clock::now();
     time = end - start;
-    std::cout << "Database complete (Time: " << time.count() << " seconds)\nEnjoy moogling!\n" << std::endl;
+    std::cout << "Database complete (Time: " << time.count() << " seconds)\nEnjoy moogling!\n"
+              << std::endl;
 }
 
 void SuperSearch::performQuery()
 {
-    while(true)
+    if (theIndex.accessIndex().words.isEmpty())
+    {
+        std::cout << "You haven't built an index yet!\n"
+                  << std::endl;
+        return;
+    }
+    while (true)
     {
         system("clear");
         std::cout << "Moogling service:" << std::endl;
-        std::cout << "You may enter \"ORG:<word>\" or \"PEOPLE:<word>\" to search for specefic categories" << std::endl;
+        std::cout << "You may enter \"ORG:<word>\" or \"PEOPLE:<word>\" to search for specefic categories (use \"_\" instead of spaces in titles)" << std::endl;
         std::cout << "You may also type anything else you like and see what we can find. Let's get moogling!" << std::endl;
         std::cout << "\nPlease enter your search or -1 to return to main menu: ";
         std::string query;
 
-        std::cin >> query;
+        std::cin.ignore();
+        std::getline(cin, query);
         system("clear");
         if (query == "-1")
         {
+            system("clear");
             return;
         }
 
@@ -131,17 +153,19 @@ void SuperSearch::performQuery()
         std::chrono::duration<double> time;
         auto start = std::chrono::high_resolution_clock::now();
         queryProcessor.processQuery(query);
-        vector<std::pair<json_article, size_t>> result = queryProcessor.searchResults();
+        vector<std::pair<json_article, double>> result = queryProcessor.searchResults();
         auto end = std::chrono::high_resolution_clock::now();
         time = end - start;
         std::cout << "Query complete.\n"
-                  << result.size() << " results found in " << time.count() << " seconds\n" << std::endl;
+                  << result.size() << " results found in " << time.count() << " seconds\n"
+                  << std::endl;
 
         std::cout << "Displaying top 15 results: " << std::endl;
         int i = 1;
         for (const auto &top : result)
         {
             std::cout << i << ". \"" << top.first.title << " by " << top.first.author << std::endl;
+            i++;
             if (i > 15)
                 break;
         }
@@ -157,16 +181,56 @@ void SuperSearch::performQuery()
                  << "Please enter a number: ";
 
             int choice;
-            std::cin >> choice;
-            system("clear");
+            if (!(std::cin >> choice))
+            {
+                system("clear");
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cerr << "Please enter a number.\n"
+                          << std::endl;
+                continue;
+            }
             switch (choice)
             {
             case 1:
-                std::cout << "not implemented" << std::endl; // print article
+            {
+                do
+                {
+                    system("clear");
+                    std::cout << "Which document would you like to view?\n";
+                    std::cout << "Displaying top 15 results: " << std::endl;
+                    int i = 1;
+                    for (const auto &top : result)
+                    {
+                        std::cout << i << ". \"" << top.first.title << " by " << top.first.author << std::endl;
+                        i++;
+                        if (i > 15)
+                            break;
+                    }
+                    cout << std::endl;
+                    std::cout << "Please enter number of the document or -1 to go back: " << std::endl;
+                    if (!(std::cin >> choice))
+                    {
+                        system("clear");
+                        std::cin.clear();
+                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                        std::cerr << "Please enter a number.\n"
+                                  << std::endl;
+                        continue;
+                    }
+                    if (choice == -1)
+                    {
+                        break;
+                    }
+                    theIndex.printDoc(result.at(choice - 1).first.id); // print article
                     break;
 
+                } while (true);
+            }
+            break;
+
             case 2:
-            check = false;
+                check = false;
                 break;
 
             case 3:
@@ -175,6 +239,185 @@ void SuperSearch::performQuery()
             }
         }
     }
+}
+
+void SuperSearch::saveIndexToDisk()
+{
+    system("clear");
+    if (theIndex.accessIndex().words.isEmpty())
+    {
+        std::cout << "You haven't built an index yet!\n"
+                  << std::endl;
+        return;
+    }
+    std::cout << "Writing Index to disk." << std::endl;
+
+    std::chrono::duration<double> time;
+    auto start = std::chrono::high_resolution_clock::now();
+
+    theIndex.saveToDisk("./index.txt", "./docs.txt");
+
+    auto end = std::chrono::high_resolution_clock::now();
+    time = end - start;
+    std::cout << "Caching completed in " << time.count() << " seconds\n"
+              << std::endl;
+}
+
+void SuperSearch::buildIndexFromDisk()
+{
+    system("clear");
+    if (!(std::filesystem::exists("./index.txt") && std::filesystem::exists("./docs.txt")))
+    {
+        cout << "database is not present on disk!\n"
+             << endl;
+        return;
+    }
+    std::cout << "Building database from disk." << std::endl;
+
+    std::chrono::duration<double> time;
+    auto start = std::chrono::high_resolution_clock::now();
+
+    theIndex.buildFromDisk("./index.txt", "./docs.txt");
+
+    auto end = std::chrono::high_resolution_clock::now();
+    time = end - start;
+    std::cout << "Database complete (Time: " << time.count() << " seconds)\nEnjoy moogling!\n"
+              << std::endl;
+}
+
+void SuperSearch::clearData()
+{
+    system("clear");
+    bool check = true;
+    do
+    {
+        std::cout << "Welcome to the delete menu\nPlease choose an option:" << std::endl;
+        std::cout << "1. Clear Index\n";
+        std::cout << "2. Delete cached index\n";
+        std::cout << "3. Return to main menu" << std::endl;
+
+        int choice;
+        if (!(std::cin >> choice))
+        {
+            system("clear");
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cerr << "Please enter a number.\n"
+                      << std::endl;
+            continue;
+        }
+        system("clear");
+        switch (choice)
+        {
+        case 1:
+        { // empty trees
+
+            do
+            {
+                system("clear");
+                if (theIndex.accessIndex().words.isEmpty())
+                {
+                    std::cout << "You haven't built an index yet!\n"
+                              << std::endl;
+                    return;
+                }
+                std::cout << "Are you sure you want to empty the current index?\n";
+                std::cout << "Press 1 to confirm or 2 to return to previous menu.\n";
+
+                if (!(std::cin >> choice))
+                {
+                    system("clear");
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cerr << "Please enter a number.\n"
+                              << std::endl;
+                    continue;
+                }
+                if (choice == 1)
+                {
+                    theIndex.clearIndex();
+                    system("clear");
+                    std::cout << "Index successfully cleared\n"
+                              << std::endl;
+                    break;
+                }
+                else if (choice == 2)
+                {
+                    break;
+                }
+
+            } while (true);
+        } // emptys trees
+        break;
+
+        case 2:
+        { // delete cached index
+
+            do
+            {
+                system("clear");
+                if (!(std::filesystem::exists("./index.txt") && std::filesystem::exists("./docs.txt")))
+                {
+                    cout << "database is not present on disk!\n"
+                         << endl;
+                    return;
+                }
+                std::cout << "Are you sure you want to delete the cached index?\n";
+                std::cout << "This action is permanent\n";
+                std::cout << "Press 1 to confirm or 2 to return to previous menu.\n";
+
+                if (!(std::cin >> choice))
+                {
+                    system("clear");
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cerr << "Please enter a number.\n"
+                              << std::endl;
+                    continue;
+                }
+                if (choice == 1)
+                {
+                    const char *indexfile = "./index.txt";
+                    const char *docsfile = "./docs.txt";
+
+                    // Attempt to delete the file
+                    if (std::remove(indexfile) != 0)
+                    {
+                        std::cout << "Error deleting \"./index.txt\"\n"
+                                  << std::endl;
+                    }
+                    else
+                    {
+                        std::cout << "\"./index.txt\" successfully deleted\n"
+                                  << std::endl;
+                    }
+                    if (std::remove(docsfile) != 0)
+                    {
+                        std::cout << "Error deleting \"./docs.txt\"\n"
+                                  << std::endl;
+                    }
+                    else
+                    {
+                        std::cout << "\"./docs.txt\" successfully deleted\n"
+                                  << std::endl;
+                    }
+                    break;
+                }
+                else if (choice == 2)
+                {
+                    break;
+                }
+
+            } while (true);
+        } // delete cached index
+        break;
+
+        case 3:
+            return;
+            break;
+        }
+
+    } while (check);
 }
 
 #endif

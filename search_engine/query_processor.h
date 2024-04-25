@@ -59,14 +59,14 @@ class Query_Processor
 
 private:
     Index *theIndex;
-    std::unordered_map<std::string, size_t> queryResults;
+    std::unordered_map<std::string, double> queryResults;
     Documents *theDocs;
 
 public:
     Query_Processor(Index &, Documents &);
     ~Query_Processor();
     void processQuery(std::string);
-    vector<std::pair<json_article, size_t>> searchResults();
+    vector<std::pair<json_article, double>> searchResults();
 };
 
 Query_Processor::Query_Processor(Index &index, Documents &docs)
@@ -83,7 +83,7 @@ void Query_Processor::processQuery(std::string query)
     queryResults.clear();
     std::istringstream iss(query);
     std::string word;
-    std::unordered_map<std::string, size_t> results;
+    std::unordered_map<std::string, double> results;
     while (iss >> word)
     {
         if (word[0] == '~')
@@ -92,27 +92,31 @@ void Query_Processor::processQuery(std::string query)
         }
         else if (word[3] == ':' || word[6] == ':')
         {
-            if (word.substr(0, 3) == "ORG:")
+            if (word.substr(0, 4) == "ORG:")
             {
                 word = word.substr(4);
-                utils::clean(word);
-                Porter2Stemmer::stem(word);
+                utils::cleanSpec(word);
+                if(theIndex->orgs.contains(word)){
                 results = theIndex->orgs[word];
+                }
             }
 
-            else if (word.substr(0, 6) == "PERSON:")
+            else if (word.substr(0, 7) == "PERSON:")
             {
                 word = word.substr(7);
-                utils::clean(word);
-                Porter2Stemmer::stem(word);
+                utils::cleanSpec(word);
+                if(theIndex->people.contains(word)){
                 results = theIndex->people[word];
+                }
             }
         }
         else
         {
             utils::clean(word);
             Porter2Stemmer::stem(word);
+            if(theIndex->words.contains(word)){
             results = theIndex->words[word];
+            }
         }
         if (queryResults.empty())
         {
@@ -120,13 +124,13 @@ void Query_Processor::processQuery(std::string query)
         }
         else
         {
-            std::unordered_map<std::string, size_t> intersection;
+            std::unordered_map<std::string, double> intersection;
             for (const auto& pair : queryResults)
             {
                 auto it = results.find(pair.first);
                 if (it != results.end())
                 {
-                    size_t count = pair.second + it->second;
+                    double count = pair.second + it->second;
                     intersection.emplace(it->first, count);
                 }
             }
@@ -135,15 +139,16 @@ void Query_Processor::processQuery(std::string query)
     }
 }
 
-vector<std::pair<json_article, size_t>> Query_Processor::searchResults()
+vector<std::pair<json_article, double>> Query_Processor::searchResults()
 {
-    vector<std::pair<json_article, size_t>> results;
+    vector<std::pair<json_article, double>> results;
     for (const auto &pair : queryResults)
     {
+        //json_article thisArticle = theDocs->find(pair.first)->second;
         results.push_back(std::make_pair(theDocs->find(pair.first)->second, pair.second));
     }
     std::sort(results.begin(), results.end(), [](const auto &a, const auto &b) {
-    return a.second < b.second;
+    return a.second > b.second;
 });
     return results;
 }

@@ -1,4 +1,4 @@
-//implement iterator
+// implement iterator
 #ifndef AVL_TREE_H
 #define AVL_TREE_H
 
@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <iostream>
 #include <unordered_map>
+#include <fstream>
+#include <cmath>
 
 using namespace std;
 
@@ -19,24 +21,27 @@ using namespace std;
 template <typename Comparable, typename Valuetype>
 class AvlTree
 {
-typedef std::unordered_map<Valuetype, size_t> Values;
+    typedef std::unordered_map<Valuetype, double> Values;
+
 private:
     struct AvlNode
     {
-        Comparable key;//unique value for sorting and identification (in this csae it is the words/orgs/people)
-        Values values;//associated contents of key(a set of doc ID's that contain the keys)
-        AvlNode *left;//left child
-        AvlNode *right;//right child
-        int height; // Height of the node used for balancing
+        Comparable key; // unique value for sorting and identification (in this csae it is the words/orgs/people)
+        Values values;  // associated contents of key(a set of doc ID's that contain the keys)
+        AvlNode *left;  // left child
+        AvlNode *right; // right child
+        int height;     // Height of the node used for balancing
 
         AvlNode(const Comparable &theKey, const Valuetype &theValue, AvlNode *lt, AvlNode *rt, int h)
-            : key{theKey}, left{lt}, right{rt}, height{h} {
-                values[theValue] = 1;
-            }
+            : key{theKey}, left{lt}, right{rt}, height{h}
+        {
+            values[theValue] = 1;
+        }
 
         AvlNode(const Comparable &theKey, const Values &theValues, AvlNode *lt, AvlNode *rt, int h)
-            : key{theKey}, values{theValues}, left{lt}, right{rt}, height{h} {
-            }
+            : key{theKey}, values{theValues}, left{lt}, right{rt}, height{h}
+        {
+        }
     };
 
     AvlNode *root;
@@ -88,7 +93,7 @@ public:
     /// @brief searches tree for node containing passed key
     /// @param x is key of node to search for
     /// @return returns by reference the corresponding node
-    AvlNode& find(const Comparable &x) const
+    AvlNode &find(const Comparable &x) const
     {
         return find(x, root);
     }
@@ -126,7 +131,8 @@ public:
         insert(x, y, root);
     }
 
-    Values& operator[](const Comparable& key){
+    Values &operator[](const Comparable &key)
+    {
         // if key is not present in tree, then it creates a new node, and returns the value at that node
         // if the key is present, then it just returns the already existing value at that node
         return bracketHelper(this->root, key);
@@ -140,7 +146,49 @@ public:
         remove(x, root);
     }
 
-    
+    void saveToDisk(std::string fileName)
+    {
+
+        std::ofstream out(fileName);
+        if (!out.is_open())
+        {
+            std::cout << "Error: Unable to open file " << fileName << std::endl;
+            return;
+        }
+        recursivePrintToFile(root, out);
+        out.close();
+    }
+
+    void loadFromDisk(std::string fileName)
+    {
+        this->makeEmpty();
+        std::ifstream in(fileName);
+        if (!in.is_open())
+        {
+            std::cout << "Error: Unable to open file " << fileName << std::endl;
+            return;
+        }
+        std::string line;
+        while (std::getline(in, line))
+        {
+            std::istringstream iss(line);
+            std::string word;
+            iss >> word; // capture key
+            std::string uuid;
+            std::string dbl;
+            while (iss >> uuid >> dbl) //loop to capture all uuid's and scores
+            {
+                double score = std::stod(dbl);
+                this->operator[](word)[uuid] = score;// insert node
+            }
+        }
+    }
+
+    void setInverseDocFreq(double totalFiles)
+    {
+        setInverseDocFreq(root, totalFiles);
+    }
+
 #ifdef DEBUG
     /**
      * Check if the tree is balanced and that the height of the nodes is correct.
@@ -164,8 +212,9 @@ private:
      */
     void insert(const Comparable &x, const Valuetype &y, AvlNode *&t)
     {
-        if (t == nullptr){
-        
+        if (t == nullptr)
+        {
+
             t = new AvlNode{x, y, nullptr, nullptr, 0};
             return; // a single node is always balanced
         }
@@ -175,14 +224,16 @@ private:
         else if (t->key < x)
             insert(x, y, t->right);
         else
-        {   
+        {
             auto it = t->values.find(y);
-            if(it != t->values.end()){
+            if (it != t->values.end())
+            {
                 t->values[y]++;
             }
-            else{
-            t->values[y] = 1;
-            return;
+            else
+            {
+                t->values[y] = 1;
+                return;
             }
         }
 
@@ -191,8 +242,42 @@ private:
         // and update the height all the way back up the tree.
         balance(t);
     }
-    
-    Values& bracketHelper(AvlNode *&t, const Comparable &x)
+
+    void setInverseDocFreq(AvlNode *&t, double totalFiles)
+    {
+        if (t == nullptr)
+        {
+            return;
+        }
+        double invDocFreq = log10(totalFiles / double(t->values.size()));
+        for (const auto &pair : t->values)
+        {
+            t->values[pair.first] *= invDocFreq;
+        }
+        setInverseDocFreq(t->left, totalFiles);
+        setInverseDocFreq(t->right, totalFiles);
+    }
+
+    void recursivePrintToFile(AvlNode *&t, std::ofstream &out)
+    {
+        if (t == nullptr)
+        {
+            return; // nothing to print
+        }
+
+        recursivePrintToFile(t->left, out);
+
+        out << t->key;
+        for (const auto &[Avalue, Acount] : t->values)
+        {
+            out << " " << Avalue << " " << double(Acount);
+        }
+        out << std::endl;
+
+        recursivePrintToFile(t->right, out);
+    }
+
+    Values &bracketHelper(AvlNode *&t, const Comparable &x)
     {
         if (t == nullptr)
         {
@@ -200,13 +285,15 @@ private:
             return t->values; // a single node is always balanced
         }
 
-        if (x < t->key){
-            Values& temp = bracketHelper(t->left, x);
+        if (x < t->key)
+        {
+            Values &temp = bracketHelper(t->left, x);
             balance(t);
             return temp;
         }
-        else if (t->key < x){
-            Values& temp = bracketHelper(t->right, x);
+        else if (t->key < x)
+        {
+            Values &temp = bracketHelper(t->right, x);
             balance(t);
             return temp;
         }
@@ -225,7 +312,7 @@ private:
     void remove(const Comparable &x, AvlNode *&t)
     {
         // same as in a binary search tree
-         // Recursively find the node to delete using binary search.
+        // Recursively find the node to delete using binary search.
         if (t == nullptr)
             return; // Item not found; do nothing
 
@@ -248,8 +335,8 @@ private:
             delete t;
             t = nullptr;
             balance(root);
-
-        } else if (t->left != nullptr && t->right != nullptr)
+        }
+        else if (t->left != nullptr && t->right != nullptr)
         {
             // C. Two children case: replace node with the smallest node in the right subtree.
             AvlNode *replacement = unlinkMinNode(t->right); // recursively find and unlink the smallest node in the right subtree
@@ -260,8 +347,9 @@ private:
             delete t;
             t = replacement;
             balance(root);
-
-        } else {
+        }
+        else
+        {
             // B. One child case: replace the node with the only child.
             AvlNode *oldNode = t;
             t = (t->left != nullptr) ? t->left : t->right;
@@ -272,7 +360,7 @@ private:
         // don't forget to balance the AVL tree after the deletion!
     }
 
-        AvlNode *unlinkMinNode(AvlNode *&t)
+    AvlNode *unlinkMinNode(AvlNode *&t)
     {
         // special case: no root node
         if (t == nullptr)
@@ -282,10 +370,10 @@ private:
         if (t->left == nullptr)
         {
             AvlNode *min = t;
-            // break the link in the parent node (this works because t is a reference) to unlink the node from the tree. 
+            // break the link in the parent node (this works because t is a reference) to unlink the node from the tree.
             // Note: The minimum can have a right child node which needs to go back in the tree!
             t = min->right;
-            
+
             // return the found minimum node
             return min;
         }
@@ -293,7 +381,6 @@ private:
         // recursively traverse down left (smaller values)
         return unlinkMinNode(t->left);
     }
-
 
     /**
      * Internal method to check if x is found in a subtree rooted at t.
@@ -311,7 +398,7 @@ private:
             return contains(x, t->right);
     }
 
-        AvlNode& find(const Comparable &x, AvlNode *t) const
+    AvlNode &find(const Comparable &x, AvlNode *t) const
     {
         if (t == nullptr)
             throw std::out_of_range("Key not found");
@@ -366,9 +453,10 @@ private:
         std::cout << (isRight ? "├──" : "└──");
         // print the value of the node
         std::string myValues = "";
-        for (const auto& pair : node->values) {
-        myValues += pair.first + " ";
-    }
+        for (const auto &pair : node->values)
+        {
+            myValues += pair.first + " ";
+        }
         std::cout << node->key << ", " << myValues << std::endl;
 
         // enter the next tree level - left and right branch
@@ -544,4 +632,4 @@ private:
 #endif
 };
 
-#endif  
+#endif

@@ -18,11 +18,13 @@ TEST_CASE("Check that the index works", "[index_handler.h]")
 
         Index_Handler testIndex;
         testIndex.printStats();
-        testIndex.buildIndex("../data/archive");
+        testIndex.buildIndex("../sample_data");
 
         auto end = std::chrono::high_resolution_clock::now();
         time = end - start;
         std::cout << "Index Complete (this took " << time.count() * 1000 << " milliseconds)\n";
         testIndex.printStats();
+
+        testIndex.saveToDisk("../test.txt");
     }
 }
