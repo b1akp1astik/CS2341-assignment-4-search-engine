@@ -45,6 +45,7 @@ private:
     };
 
     AvlNode *root;
+    Comparable mostCommon;
 
     // Allowed imbalance in the AVL tree. A higher value will make balancing cheaper
     // but the search less efficient.
@@ -159,14 +160,15 @@ public:
         out.close();
     }
 
-    void loadFromDisk(std::string fileName)
+    size_t loadFromDisk(std::string fileName)
     {
+        size_t words = 0;
         this->makeEmpty();
         std::ifstream in(fileName);
         if (!in.is_open())
         {
             std::cout << "Error: Unable to open file " << fileName << std::endl;
-            return;
+            return 0;
         }
         std::string line;
         while (std::getline(in, line))
@@ -180,8 +182,10 @@ public:
             {
                 double score = std::stod(dbl);
                 this->operator[](word)[uuid] = score;// insert node
+                words++;
             }
         }
+        return words;
     }
 
     void setInverseDocFreq(double totalFiles)
@@ -257,6 +261,7 @@ private:
         setInverseDocFreq(t->left, totalFiles);
         setInverseDocFreq(t->right, totalFiles);
     }
+
 
     void recursivePrintToFile(AvlNode *&t, std::ofstream &out)
     {

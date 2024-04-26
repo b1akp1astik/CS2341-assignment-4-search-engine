@@ -49,6 +49,7 @@ relevancy ranking as well such as date of publication of the article, etc.*/
 #include <vector>
 #include <string>
 #include <sstream>
+#include <random>
 #include <unordered_map>
 #include "../database/index.h"
 #include "../utils/utils.h"
@@ -67,6 +68,7 @@ public:
     ~Query_Processor();
     void processQuery(std::string);
     vector<std::pair<json_article, double>> searchResults();
+    json_article randomArticle();
 };
 
 Query_Processor::Query_Processor(Index &index, Documents &docs)
@@ -96,8 +98,9 @@ void Query_Processor::processQuery(std::string query)
             {
                 word = word.substr(4);
                 utils::cleanSpec(word);
-                if(theIndex->orgs.contains(word)){
-                results = theIndex->orgs[word];
+                if (theIndex->orgs.contains(word))
+                {
+                    results = theIndex->orgs[word];
                 }
             }
 
@@ -105,8 +108,9 @@ void Query_Processor::processQuery(std::string query)
             {
                 word = word.substr(7);
                 utils::cleanSpec(word);
-                if(theIndex->people.contains(word)){
-                results = theIndex->people[word];
+                if (theIndex->people.contains(word))
+                {
+                    results = theIndex->people[word];
                 }
             }
         }
@@ -114,8 +118,9 @@ void Query_Processor::processQuery(std::string query)
         {
             utils::clean(word);
             Porter2Stemmer::stem(word);
-            if(theIndex->words.contains(word)){
-            results = theIndex->words[word];
+            if (theIndex->words.contains(word))
+            {
+                results = theIndex->words[word];
             }
         }
         if (queryResults.empty())
@@ -125,7 +130,7 @@ void Query_Processor::processQuery(std::string query)
         else
         {
             std::unordered_map<std::string, double> intersection;
-            for (const auto& pair : queryResults)
+            for (const auto &pair : queryResults)
             {
                 auto it = results.find(pair.first);
                 if (it != results.end())
@@ -144,13 +149,27 @@ vector<std::pair<json_article, double>> Query_Processor::searchResults()
     vector<std::pair<json_article, double>> results;
     for (const auto &pair : queryResults)
     {
-        //json_article thisArticle = theDocs->find(pair.first)->second;
-        results.push_back(std::make_pair(theDocs->find(pair.first)->second, pair.second));
+        // json_article thisArticle = theDocs->find(pair.first)->second;
+        auto iter = theDocs->find(pair.first);
+        if (iter == theDocs->end())
+        {
+            continue;
+        }
+        results.push_back(std::make_pair(iter->second, pair.second));
     }
-    std::sort(results.begin(), results.end(), [](const auto &a, const auto &b) {
-    return a.second > b.second;
-});
+    std::sort(results.begin(), results.end(), [](const auto &a, const auto &b)
+              { return a.second > b.second; });
     return results;
+}
+
+json_article Query_Processor::randomArticle(){
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(0, theDocs->size() - 1);
+    int randomIndex = dist(gen);
+    auto it = theDocs->begin();
+    std::advance(it, randomIndex);
+    return it->second;
 }
 
 #endif

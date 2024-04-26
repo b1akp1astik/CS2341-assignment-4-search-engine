@@ -42,6 +42,7 @@ private:
     size_t totalFiles;
     size_t filesProcessed;
     size_t wordsProcessed;
+    size_t wordCount;
     Index *theIndex;
     Documents documents;
     // todo: double inverseDocumentFrequency = log10(double(totalFiles) / docsThatContainWord);
@@ -50,7 +51,7 @@ public:
     Document_Parser(Index &);
     ~Document_Parser();
 
-    void processDocuments(std::string);
+    size_t processDocuments(std::string);
 
     void buildDocument(const std::string &);
 
@@ -66,7 +67,7 @@ public:
 };
 
 Document_Parser::Document_Parser(Index &i)
-    : totalFiles{0}, filesProcessed{0}, wordsProcessed(0), theIndex{&i}
+    : totalFiles{0}, filesProcessed{0}, wordsProcessed(0), theIndex{&i}, wordCount{0}
 {
 }
 
@@ -74,7 +75,7 @@ Document_Parser::~Document_Parser()
 {
 }
 
-void Document_Parser::processDocuments(std::string folderName)
+size_t Document_Parser::processDocuments(std::string folderName)
 {
 
     totalFiles = 0;
@@ -88,6 +89,7 @@ void Document_Parser::processDocuments(std::string folderName)
             totalFiles++;
         }
     }
+    return wordsProcessed;
 }
 
 void Document_Parser::buildDocument(const std::string &fileName)
@@ -165,11 +167,11 @@ void Document_Parser::saveDocsToDisk(std::string fileName)
 
     for (const auto &docs : documents)
     {
-        out << docs.first << "\n";
+        out << docs.first << std::endl;
         json_article curr = docs.second;
-        out << curr.filename << "\n"
-            << curr.author << "\n"
-            << curr.title << "\n";
+        out << curr.filename << std::endl
+            << curr.author << std::endl
+            << curr.title << std::endl;
         for (const auto &people : curr.people)
         {
             std::string person = people;
@@ -190,6 +192,7 @@ void Document_Parser::saveDocsToDisk(std::string fileName)
 }
 
 void Document_Parser::loadDocsFromDisk(std::string fileName){
+    this->totalFiles=0;
     documents.clear();
     std::ifstream in(fileName);
     if(!in.is_open())
@@ -200,6 +203,7 @@ void Document_Parser::loadDocsFromDisk(std::string fileName){
     while(!in.eof()){
         json_article curr;
         std::getline(in, curr.id);
+        std::string id = curr.id;
         std::getline(in, curr.filename);
         std::getline(in, curr.author);
         std::getline(in, curr.title);
@@ -217,7 +221,11 @@ void Document_Parser::loadDocsFromDisk(std::string fileName){
         {
             curr.orgs.push_back(word);
         }
-        documents.emplace(curr.id,curr);
+
+        if (id.empty() == false){
+            documents.emplace(curr.id,curr);
+            totalFiles++;
+        }
     }
 }
 

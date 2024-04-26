@@ -8,6 +8,7 @@
 #include <thread>
 #include <cstdio>
 #include <filesystem>
+#include <random>
 
 #include "../database/index_handler.h"
 #include "../search_engine/query_processor.h"
@@ -20,6 +21,10 @@ private:
     Index_Handler theIndex;
     Query_Processor queryProcessor;
     json_article *artPtr;
+    std::chrono::high_resolution_clock::time_point startTime;
+    size_t searchs;
+    size_t luckys;
+    size_t reads;
 
 public:
     SuperSearch(std::string);
@@ -30,6 +35,8 @@ public:
     void saveIndexToDisk();
     void buildIndexFromDisk();
     void clearData();
+    void feelinLucky();
+    void printStats();
 };
 
 SuperSearch::SuperSearch(std::string folder)
@@ -43,6 +50,7 @@ SuperSearch::~SuperSearch()
 
 void SuperSearch::startUI()
 {
+    startTime = std::chrono::high_resolution_clock::now();
     system("clear");
     std::cout << "// Welcome to Moogle - the premier destination for your JSON searching needs"
               << "\n // Designed by Trae Gribble - Final Project: CS2341 - Spring 2024\n"
@@ -86,7 +94,7 @@ void SuperSearch::startUI()
             break;
 
         case 4:
-            std::cout << "Not implememnted" << std::endl; // perform random search
+            feelinLucky(); // perform random search
             break;
 
         case 5:
@@ -94,7 +102,7 @@ void SuperSearch::startUI()
             break;
 
         case 6:
-            std::cout << "Not implememnted" << std::endl; // print statistics
+            printStats(); // print statistics
             break;
 
         case 7:
@@ -159,7 +167,7 @@ void SuperSearch::performQuery()
         std::cout << "Query complete.\n"
                   << result.size() << " results found in " << time.count() << " seconds\n"
                   << std::endl;
-
+        searchs++;
         std::cout << "Displaying top 15 results: " << std::endl;
         int i = 1;
         for (const auto &top : result)
@@ -214,7 +222,7 @@ void SuperSearch::performQuery()
                         system("clear");
                         std::cin.clear();
                         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                        std::cerr << "Please enter a number.\n"
+                        std::cout << "Please enter a number.\n"
                                   << std::endl;
                         continue;
                     }
@@ -222,7 +230,12 @@ void SuperSearch::performQuery()
                     {
                         break;
                     }
+                    if (choice <= 0 || choice - 1 >= result.size())
+                    {
+                        continue;
+                    }
                     theIndex.printDoc(result.at(choice - 1).first.id); // print article
+                    reads++;
                     break;
 
                 } while (true);
@@ -234,6 +247,7 @@ void SuperSearch::performQuery()
                 break;
 
             case 3:
+                system("clear");
                 return;
                 break;
             }
@@ -413,11 +427,112 @@ void SuperSearch::clearData()
         break;
 
         case 3:
+            system("clear");
             return;
             break;
         }
 
     } while (check);
+}
+
+void SuperSearch::feelinLucky()
+{
+    system("clear");
+    if (theIndex.accessIndex().words.isEmpty())
+    {
+        std::cout << "You haven't built an index yet!\n"
+                  << std::endl;
+        return;
+    }
+
+    json_article random = queryProcessor.randomArticle();
+    luckys++;
+    do
+    {
+        std::cout << "I found this for you!\n"
+                  << ". \"" << random.title << " by " << random.author << std::endl;
+        std::cout << "Would you like to view it or try again?" << std::endl;
+        std::cout << "1. View article\n"
+                  << "2. Try your luck again\n"
+                  << "3. Return to main menu\n"
+                  << "Please enter a number: ";
+
+        int choice;
+        if (!(std::cin >> choice))
+        {
+            system("clear");
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cerr << "Please enter a number.\n"
+                      << std::endl;
+            continue;
+        }
+        system("clear");
+        switch (choice)
+        {
+        case 1:
+        {
+            while (true)
+            {
+                std::string s;
+                theIndex.printDoc(random.id);
+                reads++;
+                std::cout << "Press 1 to continue or 2 for main menu: ";
+                std::cin >> s;
+                if (s == "1")
+                {
+                    break;
+                }
+                else if (s == "2")
+                {
+                    system("clear");
+                    return;
+                }
+            }
+        }
+        break;
+
+        case 2:
+            random = queryProcessor.randomArticle();
+            luckys++;
+            break;
+
+        case 3:
+            return;
+            break;
+        }
+    } while (true);
+}
+
+void SuperSearch::printStats(){
+
+    system("clear");
+    if (theIndex.accessIndex().words.isEmpty())
+    {
+        std::cout << "You haven't built an index yet!\n"
+                  << std::endl;
+        return;
+    }
+    do{
+    std::chrono::duration<double> time;
+    auto end = std::chrono::high_resolution_clock::now();
+    time = end - startTime;
+    system("clear");
+    std::cout << "// This is where the numbers are.";
+    std::cout << theIndex.getDocs().size() << " files have been processed into:"
+                << theIndex.wordCount() << " words\n"
+                << theIndex.personCount() << " people\n"
+                << theIndex.orgCount() << " organizations\n"
+                << "This session has been running for " << time.count() << " seconds\n" 
+                << "You have performed " << searchs << " searches\n"
+                << "You got lucky " << luckys << " times\n"
+                << std::endl;
+                std::cout << "Press 1 to return to main menu." <<std::endl;
+                std::string s;
+                std::cin >> s;
+                if(s=="1"){return;}
+
+    }while(true);
 }
 
 #endif

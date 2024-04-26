@@ -43,8 +43,8 @@ struct Index
     AvlTree<std::string, std::string> people;
     AvlTree<std::string, std::string> words;
 
-    void buildFromDisk(std::string fileName){
-        words.loadFromDisk(fileName);
+    size_t buildFromDisk(std::string fileName){
+        return words.loadFromDisk(fileName);
     }
 
 };
