@@ -36,6 +36,7 @@ document frequency metric), and/or a combination of several metrics.*/
 class Document_Parser
 {
     typedef std::unordered_map<std::string, json_article> Documents;
+    typedef std::unordered_map<std::string, size_t> wordMap;
 
 private:
     stop_words stopwords;
@@ -44,11 +45,12 @@ private:
     size_t wordsProcessed;
     size_t wordCount;
     Index *theIndex;
+    wordMap *wordCounts;
     Documents documents;
     // todo: double inverseDocumentFrequency = log10(double(totalFiles) / docsThatContainWord);
 
 public:
-    Document_Parser(Index &);
+    Document_Parser(Index &, wordMap &);
     ~Document_Parser();
 
     size_t processDocuments(std::string);
@@ -66,8 +68,8 @@ public:
     void printDoc(std::string);
 };
 
-Document_Parser::Document_Parser(Index &i)
-    : totalFiles{0}, filesProcessed{0}, wordsProcessed(0), theIndex{&i}, wordCount{0}
+Document_Parser::Document_Parser(Index &i, wordMap &w)
+    : totalFiles{0}, filesProcessed{0}, wordsProcessed(0), wordCount{0}, theIndex{&i}, wordCounts{&w}
 {
 }
 
@@ -136,7 +138,7 @@ void Document_Parser::buildDocument(const std::string &fileName)
 
     std::istringstream iss(text);
     std::string word;
-
+    wordMap curr;
     while (iss >> word)
     {
         utils::clean(word);
@@ -144,7 +146,27 @@ void Document_Parser::buildDocument(const std::string &fileName)
         {
             Porter2Stemmer::stem(word);
             theIndex->words.insert(word, uuid);
+            if (curr.count(word) > 0)
+            {
+                curr[word]++;
+            }
+            else
+            {
+                curr[word] = 1;
+            }
             wordsProcessed++;
+        }
+    }
+    for (const auto &pair : curr)
+    {
+        word = pair.first;
+        if (wordCounts->count(word) > 0)
+        {
+            wordCounts->operator[](word)++;
+        }
+        else
+        {
+            wordCounts->operator[](word) = 1;
         }
     }
 
@@ -191,28 +213,31 @@ void Document_Parser::saveDocsToDisk(std::string fileName)
     out.close();
 }
 
-void Document_Parser::loadDocsFromDisk(std::string fileName){
-    this->totalFiles=0;
+void Document_Parser::loadDocsFromDisk(std::string fileName)
+{
+    this->totalFiles = 0;
     documents.clear();
     std::ifstream in(fileName);
-    if(!in.is_open())
+    if (!in.is_open())
     {
         std::cout << "Error: Unable to open file " << fileName << std::endl;
         return;
     }
-    while(!in.eof()){
+    while (!in.eof())
+    {
         json_article curr;
         std::getline(in, curr.id);
         std::string id = curr.id;
         std::getline(in, curr.filename);
         std::getline(in, curr.author);
         std::getline(in, curr.title);
-        
+
         std::string line;
         std::getline(in, line);
         std::istringstream peopleiss(line);
         std::string word;
-        while(peopleiss >> word){
+        while (peopleiss >> word)
+        {
             curr.people.push_back(word);
         }
         std::getline(in, line);
@@ -222,8 +247,9 @@ void Document_Parser::loadDocsFromDisk(std::string fileName){
             curr.orgs.push_back(word);
         }
 
-        if (id.empty() == false){
-            documents.emplace(curr.id,curr);
+        if (id.empty() == false)
+        {
+            documents.emplace(curr.id, curr);
             totalFiles++;
         }
     }
@@ -234,7 +260,8 @@ std::string Document_Parser::getStats()
     return "Files Processed: " + std::to_string(filesProcessed) + "\n" + "Words Processed: " + std::to_string(wordsProcessed);
 }
 
-void Document_Parser::printDoc(std::string docID){
+void Document_Parser::printDoc(std::string docID)
+{
     json_article curr = documents[docID];
     system("clear");
     cout << "// File name: " << curr.filename << std::endl;

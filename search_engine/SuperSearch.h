@@ -504,7 +504,8 @@ void SuperSearch::feelinLucky()
     } while (true);
 }
 
-void SuperSearch::printStats(){
+void SuperSearch::printStats()
+{
 
     system("clear");
     if (theIndex.accessIndex().words.isEmpty())
@@ -513,26 +514,166 @@ void SuperSearch::printStats(){
                   << std::endl;
         return;
     }
-    do{
-    std::chrono::duration<double> time;
-    auto end = std::chrono::high_resolution_clock::now();
-    time = end - startTime;
-    system("clear");
-    std::cout << "// This is where the numbers are.";
-    std::cout << theIndex.getDocs().size() << " files have been processed into:"
-                << theIndex.wordCount() << " words\n"
-                << theIndex.personCount() << " people\n"
-                << theIndex.orgCount() << " organizations\n"
-                << "This session has been running for " << time.count() << " seconds\n" 
-                << "You have performed " << searchs << " searches\n"
-                << "You got lucky " << luckys << " times\n"
-                << std::endl;
-                std::cout << "Press 1 to return to main menu." <<std::endl;
-                std::string s;
-                std::cin >> s;
-                if(s=="1"){return;}
+    do
+    {
+        std::chrono::duration<double> time;
+        auto end = std::chrono::high_resolution_clock::now();
+        time = end - startTime;
+        system("clear");
+        std::cout << "// This is where the numbers are." << std::endl;
+        std::cout << theIndex.getDocs().size() << " files have been processed into:\n"
+                  << theIndex.wordCount() << " words\n"
+                  << theIndex.personCount() << " people\n"
+                  << theIndex.orgCount() << " organizations\n"
+                  << "This session has been running for " << time.count() << " seconds\n"
+                  << "You have performed " << searchs << " searches\n"
+                  << "You got lucky " << luckys << " times\n"
+                  << std::endl;
+        std::cout << "Press 1 to return to main menu." << std::endl;
+        std::cout << "Or press 2 to view the top entries in the database" << std::endl;
+        std::string s;
+        std::cin >> s;
 
-    }while(true);
+        if (s == "1")
+        {
+            return;
+        }
+        else if (s == "2")
+        {
+            system("clear");
+            std::cout << "Welcome to the leaderboards!" << std::endl;
+            std::cout << "1. Top Words\n"
+                      << "2. Top People\n"
+                      << "3. Top Organizations\n"
+                      << "4. Return to previous menu\n"
+                      << "Please enter a number:" << std::endl;
+
+            int choice;
+            if (!(std::cin >> choice))
+            {
+                system("clear");
+                std::cin.clear();
+                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                std::cerr << "Please enter a number.\n"
+                          << std::endl;
+                continue;
+            }
+            system("clear");
+            switch (choice)
+            {
+            case 1:
+            {
+                do
+                {
+                    std::cout << "// Top Words:\n"
+                              << "How many results would you like? or enter -1 to return: ";
+                    int results;
+                    if (!(std::cin >> results))
+                    {
+                        system("clear");
+                        std::cin.clear();
+                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                        std::cerr << "Please enter a number.\n"
+                                  << std::endl;
+                        continue;
+                    }
+                    if (results == -1)
+                    {
+                        break;
+                    }
+                    system("clear");
+                    std::vector<std::pair<std::string, size_t>> top = theIndex.topWords(results);
+                    std::cout << "// Top Words:" << std::endl;
+                    int i = 1;
+                    for (const auto &pair : top)
+                    {
+                        std::cout << i << ". " << pair.first << " with " << pair.second << " entries." << std::endl;
+                        i++;
+                    }
+
+                } while (true);
+            }
+
+                system("clear");
+                break;
+
+            case 2:
+            {
+                do
+                {
+                    std::cout << "// Top People:\n"
+                              << "How many results would you like? or enter -1 to return: ";
+                    int results;
+                    if (!(std::cin >> results))
+                    {
+                        system("clear");
+                        std::cin.clear();
+                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                        std::cerr << "Please enter a number.\n"
+                                  << std::endl;
+                        continue;
+                    }
+                    if (results == -1)
+                    {
+                        break;
+                    }
+                    system("clear");
+                    std::vector<std::pair<std::string, size_t>> top = theIndex.topPeople(results);
+                    std::cout << "// Top People:" << std::endl;
+                    int i = 1;
+                    for (const auto &pair : top)
+                    {
+                        std::cout << i << ". " << pair.first << " with " << pair.second << " entries." << std::endl;
+                        i++;
+                    }
+
+                } while (true);
+            }
+                system("clear");
+                break;
+
+            case 3:
+            {
+                do
+                {
+                    std::cout << "// Top Organizations:\n"
+                              << "How many results would you like? or enter -1 to return: ";
+                    int results;
+                    if (!(std::cin >> results))
+                    {
+                        system("clear");
+                        std::cin.clear();
+                        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                        std::cerr << "Please enter a number.\n"
+                                  << std::endl;
+                        continue;
+                    }
+                    if (results == -1)
+                    {
+                        break;
+                    }
+                    system("clear");
+                    std::vector<std::pair<std::string, size_t>> top = theIndex.topOrgs(results);
+                    std::cout << "// Top Organizations:" << std::endl;
+                    int i = 1;
+                    for (const auto &pair : top)
+                    {
+                        std::cout << i << ". " << pair.first << " with " << pair.second << " entries." << std::endl;
+                        i++;
+                    }
+
+                } while (true);
+            }
+                system("clear");
+                break;
+
+            case 4:
+                system("clear");
+                return;
+                break;
+            }
+        }
+    } while (true);
 }
 
 #endif

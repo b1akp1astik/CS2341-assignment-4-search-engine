@@ -45,7 +45,7 @@ private:
     };
 
     AvlNode *root;
-    Comparable mostCommon;
+    unordered_map<std::string,size_t> wordCount;
 
     // Allowed imbalance in the AVL tree. A higher value will make balancing cheaper
     // but the search less efficient.
@@ -178,10 +178,12 @@ public:
             iss >> word; // capture key
             std::string uuid;
             std::string dbl;
+            wordCount[word] = 1;
             while (iss >> uuid >> dbl) //loop to capture all uuid's and scores
             {
                 double score = std::stod(dbl);
                 this->operator[](word)[uuid] = score;// insert node
+                wordCount[word]++;
                 words++;
             }
         }
@@ -191,6 +193,10 @@ public:
     void setInverseDocFreq(double totalFiles)
     {
         setInverseDocFreq(root, totalFiles);
+    }
+
+    std::unordered_map<std::string, size_t> &getWordMap(){
+        return wordCount;
     }
 
 #ifdef DEBUG
