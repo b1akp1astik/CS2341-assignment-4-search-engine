@@ -59,16 +59,16 @@ class Query_Processor
     typedef std::unordered_map<std::string, json_article> Documents;
 
 private:
-    Index *theIndex;
-    std::unordered_map<std::string, double> queryResults;
-    Documents *theDocs;
+    Index *theIndex;//pointer to the index
+    std::unordered_map<std::string, double> queryResults;//map of search results and their ranking scores
+    Documents *theDocs;//pointer to the article files map for print ease and other data
 
 public:
-    Query_Processor(Index &, Documents &);
-    ~Query_Processor();
-    void processQuery(std::string);
-    vector<std::pair<json_article, double>> searchResults();
-    json_article randomArticle();
+    Query_Processor(Index &, Documents &);//constructor
+    ~Query_Processor();//destructor
+    void processQuery(std::string);//processes the input search
+    vector<std::pair<json_article, double>> searchResults();//returns top 15 search results
+    json_article randomArticle();//where the random search actually happens, returns a random article from map
 };
 
 

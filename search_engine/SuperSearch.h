@@ -16,30 +16,30 @@
 class SuperSearch
 {
 private:
-    std::string command;
-    std::string args;
-    std::string jsonFolderName;
-    Index_Handler theIndex;
-    Query_Processor queryProcessor;
-    json_article *artPtr;
-    std::chrono::high_resolution_clock::time_point startTime;
-    size_t searchs;
-    size_t luckys;
-    size_t reads;
-    bool ui;
+    std::string command;// cli string 1
+    std::string args;// cli string 2
+    std::string jsonFolderName;// folder to read from
+    Index_Handler theIndex;// the index
+    Query_Processor queryProcessor;// query processor
+    json_article *artPtr;//ptr to the map of docs
+    std::chrono::high_resolution_clock::time_point startTime;//session timer
+    size_t searchs;//search count
+    size_t luckys;//random search count
+    size_t reads;//articles user has read
+    bool ui;//whether ui has been activated or not (used for cli)
 
 public:
-    SuperSearch(std::string);
-    SuperSearch(std::string, std::string);
-    ~SuperSearch();
-    void startUI();
-    void buildDataBaseJSON();
-    void performQuery(std::string);
-    void saveIndexToDisk();
-    void buildIndexFromDisk();
-    void clearData();
-    void feelinLucky();
-    void printStats();
+    SuperSearch(std::string);//default constructor, requires 1 cli
+    SuperSearch(std::string, std::string);//constructor for 2 cli
+    ~SuperSearch();//destructor
+    void startUI();//start ui
+    void buildDataBaseJSON();//build index from json
+    void performQuery(std::string);//perform a seacrh with this string
+    void saveIndexToDisk();//saves index to file
+    void buildIndexFromDisk();//builds from file
+    void clearData();//clears data
+    void feelinLucky();//random search
+    void printStats();//print out for stats
 };
 
 #endif

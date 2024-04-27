@@ -43,6 +43,7 @@ struct Index
     AvlTree<std::string, std::string> people;
     AvlTree<std::string, std::string> words;
 
+    //calls word tree to build index from disk returns word count
     size_t buildFromDisk(std::string fileName)
     {
         return words.loadFromDisk(fileName);

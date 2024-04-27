@@ -1,4 +1,3 @@
-// implement iterator
 #ifndef AVL_TREE_H
 #define AVL_TREE_H
 
@@ -147,6 +146,7 @@ public:
         remove(x, root);
     }
 
+    // save tree to external file
     void saveToDisk(std::string fileName)
     {
 
@@ -160,6 +160,7 @@ public:
         out.close();
     }
 
+    //read tree from external file
     size_t loadFromDisk(std::string fileName)
     {
         size_t words = 0;
@@ -190,6 +191,7 @@ public:
         return words;
     }
 
+    //returns map of words and their occurences
     std::unordered_map<std::string, size_t> &getWordMap(){
         return wordCount;
     }
@@ -249,6 +251,7 @@ private:
     }
 
 
+    //internal print to file
     void recursivePrintToFile(AvlNode *&t, std::ofstream &out)
     {
         if (t == nullptr)
@@ -268,6 +271,7 @@ private:
         recursivePrintToFile(t->right, out);
     }
 
+    //recursive internal function for bracket opeator
     Values &bracketHelper(AvlNode *&t, const Comparable &x)
     {
         if (t == nullptr)
