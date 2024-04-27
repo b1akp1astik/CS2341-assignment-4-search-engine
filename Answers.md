@@ -62,10 +62,18 @@ Explanation of what data structures are used where. For each, state
 
     Query Processor: the query results are stored as an unordered map. it has O(1) complexity for insertion and retrievel with the key. this is appropriate in this situation for comparing the multimap avl tree with the input query search. it allows me to effectively comoare query with trees and evaluate the associated inverse doc freq and quickly check for matches. a vector of pairs would have given a similar result but the quick comparison would not have been easy. the serch results are passed back as a vector which has O(n) complexity for search and O(1) complexity if index is known or for insertion. a vector is appropriate in this situation for printing out the data for the articles and sorting the list by top 15.
 
-    SuperSearch: a vector holds the search results here and the top most common words which has O(n) complexity for search and O(1) complexity if index is known or for insertion. a vector is appropriate in this situation for printing out the data for the articles and sorting the list by top. 
+    SuperSearch: a vector holds the search results here and the top most common words which has O(n) complexity for search and O(1) complexity if index is known or for insertion. a vector is appropriate in this situation for printing out the data for the articles and sorting the list by top.
+
+    Details:
+    insertion and deletion and search of trees are O(logn)
+    insertion and retrievel of the unordered maps are O(1) with key o(n) if iterating
+    the vectors are best case O(1) for access with index and worst O(n) for insert search and delete if iterating
+    iterative operations (loops etc) throughout are O(n)
+
 
     a queue could potentially be used for building the indexes.
-    I think you could potentially use a tree for the query processing as well. a parse tree.
+    I think you could potentially use a tree for the query processing as well. I read on using a parse tree but didnt figure out how to implement in time.
+    Another idea i'd love to try given more time and skill is multithreading
 
 
 
@@ -252,4 +260,5 @@ Did you attempt any bonuses? If so, please give a brief description of what you 
    +2 term frequency-inverse doc frequency search results ranking implementation
    +2 random search result (googles feeling lucky)
    +2 ability to print articles out to read
+   Early submission/solo work/unused extensions
 
