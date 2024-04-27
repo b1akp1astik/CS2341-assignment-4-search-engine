@@ -226,4 +226,18 @@ TEST_CASE("Check that the Map works", "[avl_tree.h]")
         testTree.prettyPrintTree();
 
     }
+
+    SECTION("Testing Persistence"){
+        AvlTree<std::string,std::string> testTree;
+        testTree.insert("yes", "123");
+        testTree.insert("yes", "123");
+        testTree.insert("yes", "456");
+        REQUIRE(testTree["yes"]["123"] == 2);
+        testTree.saveToDisk("test.txt");
+        testTree.makeEmpty();
+        REQUIRE(testTree.isEmpty());
+        testTree.loadFromDisk("test.txt");
+        REQUIRE_FALSE(testTree.isEmpty());
+        REQUIRE(testTree["yes"]["123"] == 2);
+    }
 }
