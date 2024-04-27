@@ -11,7 +11,7 @@ Used free extension: [ ] 24 hrs or [ ] 48 hrs
 
 [x] Early submission (48 hrs)
 
-[x] Bonus work. Describe: ...
+[x] Bonus work. Describe: +10 - speed of indexing, and accuracy of results, +2 corpus analytics - top terms (as many as user inputs), speeds of everything, total files etc., +2 random search result, +2 tf-idf search results ranking
 
 Place [x] for what applies.
 
@@ -247,4 +247,9 @@ Time to build database from disk: (Time: 36.2597 seconds)
 ### Bonus Work
 Did you attempt any bonuses? If so, please give a brief description of what you did.
 
-   > Your answer
+   > +10 - speed of indexing, and accuracy of results
+   +2 corpus analytics - top terms (as many as user inputs), speeds and timing of everything, total terms, total searches
+   +2 term frequency-inverse doc frequency search results ranking implementation
+   +2 random search result (googles feeling lucky)
+   +2 ability to print articles out to read
+
