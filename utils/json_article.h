@@ -10,6 +10,7 @@ struct json_article
     std::string filename;
     std::string author;
     std::string title;
+    int wordCount;
     std::vector<std::string> people;
     std::vector<std::string> orgs;
 

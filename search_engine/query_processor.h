@@ -101,6 +101,10 @@ void Query_Processor::processQuery(std::string query)
                 if (theIndex->orgs.contains(word))
                 {
                     results = theIndex->orgs[word];
+                    double idf = log10(theDocs->size() / theIndex->orgs[word].size());
+                    for(auto &pair : results){
+                        pair.second *= idf;
+                    }
                 }
             }
 
@@ -111,6 +115,10 @@ void Query_Processor::processQuery(std::string query)
                 if (theIndex->people.contains(word))
                 {
                     results = theIndex->people[word];
+                    double idf = log10(theDocs->size() / theIndex->people[word].size());
+                    for(auto &pair : results){
+                        pair.second *= idf;
+                    }
                 }
             }
         }
@@ -121,6 +129,10 @@ void Query_Processor::processQuery(std::string query)
             if (theIndex->words.contains(word))
             {
                 results = theIndex->words[word];
+                double idf = log10(theDocs->size() / theIndex->words[word].size());
+                    for(auto &pair : results){
+                        pair.second = (pair.second / double(theDocs->operator[](pair.first).wordCount)) * idf;
+                    }
             }
         }
         if (queryResults.empty())

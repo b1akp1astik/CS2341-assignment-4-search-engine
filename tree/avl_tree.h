@@ -190,11 +190,6 @@ public:
         return words;
     }
 
-    void setInverseDocFreq(double totalFiles)
-    {
-        setInverseDocFreq(root, totalFiles);
-    }
-
     std::unordered_map<std::string, size_t> &getWordMap(){
         return wordCount;
     }
@@ -251,21 +246,6 @@ private:
         // once at node the where the tree got imbalanced (called node alpha in the textbook)
         // and update the height all the way back up the tree.
         balance(t);
-    }
-
-    void setInverseDocFreq(AvlNode *&t, double totalFiles)
-    {
-        if (t == nullptr)
-        {
-            return;
-        }
-        double invDocFreq = log10(totalFiles / double(t->values.size()));
-        for (const auto &pair : t->values)
-        {
-            t->values[pair.first] *= invDocFreq;
-        }
-        setInverseDocFreq(t->left, totalFiles);
-        setInverseDocFreq(t->right, totalFiles);
     }
 
 

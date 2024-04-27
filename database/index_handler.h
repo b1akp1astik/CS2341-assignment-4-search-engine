@@ -89,10 +89,6 @@ void Index_Handler::buildIndex(std::string folderName){
         }
     }
 
-    theIndex.words.setInverseDocFreq(theDocParser.getDocs().size());
-    theIndex.people.setInverseDocFreq(theDocParser.getDocs().size());
-    theIndex.orgs.setInverseDocFreq(theDocParser.getDocs().size());
-
 }
 
 void Index_Handler::printStats(){
@@ -142,9 +138,6 @@ void Index_Handler::buildFromDisk(std::string treeFile, std::string docsFile){
             else{peopleCounts[person]=1;}
         }
     }
-    theIndex.people.setInverseDocFreq(theDocParser.getDocs().size());
-    theIndex.orgs.setInverseDocFreq(theDocParser.getDocs().size());
-
 }
 
 void Index_Handler::clearIndex(){

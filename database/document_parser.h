@@ -47,7 +47,6 @@ private:
     Index *theIndex;
     wordMap *wordCounts;
     Documents documents;
-    // todo: double inverseDocumentFrequency = log10(double(totalFiles) / docsThatContainWord);
 
 public:
     Document_Parser(Index &, wordMap &);
@@ -91,7 +90,7 @@ size_t Document_Parser::processDocuments(std::string folderName)
             totalFiles++;
         }
     }
-    return wordsProcessed;
+    return wordCounts->size();
 }
 
 void Document_Parser::buildDocument(const std::string &fileName)
@@ -139,8 +138,10 @@ void Document_Parser::buildDocument(const std::string &fileName)
     std::istringstream iss(text);
     std::string word;
     wordMap curr;
+    double wordCount = 0;
     while (iss >> word)
     {
+        wordCount++;
         utils::clean(word);
         if (stopwords.stopWords.find(word) == stopwords.stopWords.end())
         {
@@ -157,6 +158,7 @@ void Document_Parser::buildDocument(const std::string &fileName)
             wordsProcessed++;
         }
     }
+    documents[uuid].wordCount = wordCount;
     for (const auto &pair : curr)
     {
         word = pair.first;
@@ -193,7 +195,8 @@ void Document_Parser::saveDocsToDisk(std::string fileName)
         json_article curr = docs.second;
         out << curr.filename << std::endl
             << curr.author << std::endl
-            << curr.title << std::endl;
+            << curr.title << std::endl
+            << curr.wordCount << std::endl;
         for (const auto &people : curr.people)
         {
             std::string person = people;
@@ -231,6 +234,12 @@ void Document_Parser::loadDocsFromDisk(std::string fileName)
         std::getline(in, curr.filename);
         std::getline(in, curr.author);
         std::getline(in, curr.title);
+        std::string dbl;
+        std::getline(in, dbl);
+        if(in.eof()){
+            break;
+        }
+        curr.wordCount = stoi(dbl);
 
         std::string line;
         std::getline(in, line);
