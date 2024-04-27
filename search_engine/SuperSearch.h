@@ -17,6 +17,8 @@
 class SuperSearch
 {
 private:
+    std::string command;
+    std::string args;
     std::string jsonFolderName;
     Index_Handler theIndex;
     Query_Processor queryProcessor;
@@ -25,13 +27,15 @@ private:
     size_t searchs;
     size_t luckys;
     size_t reads;
+    bool ui;
 
 public:
     SuperSearch(std::string);
+    SuperSearch(std::string, std::string);
     ~SuperSearch();
     void startUI();
     void buildDataBaseJSON();
-    void performQuery();
+    void performQuery(std::string);
     void saveIndexToDisk();
     void buildIndexFromDisk();
     void clearData();
@@ -39,9 +43,33 @@ public:
     void printStats();
 };
 
-SuperSearch::SuperSearch(std::string folder)
-    : jsonFolderName{folder}, theIndex{}, queryProcessor{theIndex.accessIndex(), theIndex.getDocs()}
+SuperSearch::SuperSearch(std::string s1)
+    : command{s1}, args{""}, jsonFolderName{""}, theIndex{}, queryProcessor{theIndex.accessIndex(), theIndex.getDocs()}, ui{false}
 {
+    if(s1 == "ui"){
+        startUI();
+    }
+    else{
+        jsonFolderName = s1;
+    }
+}
+
+SuperSearch::SuperSearch(std::string s1, std::string s2)
+    : command{s1}, args{s2}, jsonFolderName{""}, theIndex{}, queryProcessor{theIndex.accessIndex(), theIndex.getDocs()}, ui{false}
+{
+    if(s1 == "index"){
+        jsonFolderName = s2;
+        buildDataBaseJSON();
+        saveIndexToDisk();
+    }
+    else if(s1=="query"){
+        buildIndexFromDisk();
+        performQuery(s2);
+    }
+    else if(s1 == "ui"){
+        jsonFolderName = s2;
+        startUI();
+    }
 }
 
 SuperSearch::~SuperSearch()
@@ -50,6 +78,7 @@ SuperSearch::~SuperSearch()
 
 void SuperSearch::startUI()
 {
+    ui = true;
     startTime = std::chrono::high_resolution_clock::now();
     system("clear");
     std::cout << "// Welcome to Moogle - the premier destination for your JSON searching needs"
@@ -90,7 +119,7 @@ void SuperSearch::startUI()
             break;
 
         case 3:
-            performQuery(); // start search
+            performQuery(""); // start search
             break;
 
         case 4:
@@ -119,8 +148,14 @@ void SuperSearch::startUI()
 
 void SuperSearch::buildDataBaseJSON()
 {
+    if (!(std::filesystem::exists(jsonFolderName)))
+    {
+        cout << "Directory \"" << jsonFolderName << "\" not found!\n"
+             << endl;
+        return;
+    }
     system("clear");
-    std::cout << "Building Database" << std::endl;
+    std::cout << "Building Database from location: " << jsonFolderName << std::endl;
     std::chrono::duration<double> time;
     auto start = std::chrono::high_resolution_clock::now();
     theIndex.buildIndex(jsonFolderName); // build index from json
@@ -130,7 +165,7 @@ void SuperSearch::buildDataBaseJSON()
               << std::endl;
 }
 
-void SuperSearch::performQuery()
+void SuperSearch::performQuery(std::string cliQuery)
 {
     if (theIndex.accessIndex().words.isEmpty())
     {
@@ -138,14 +173,15 @@ void SuperSearch::performQuery()
                   << std::endl;
         return;
     }
+    std::string query;
     while (true)
     {
         system("clear");
         std::cout << "Moogling service:" << std::endl;
+        if(ui){
         std::cout << "You may enter \"ORG:<word>\" or \"PEOPLE:<word>\" to search for specefic categories (use \"_\" instead of spaces in titles)" << std::endl;
         std::cout << "You may also type anything else you like and see what we can find. Let's get moogling!" << std::endl;
         std::cout << "\nPlease enter your search or -1 to return to main menu: ";
-        std::string query;
 
         std::cin.ignore();
         std::getline(cin, query);
@@ -155,6 +191,7 @@ void SuperSearch::performQuery()
             system("clear");
             return;
         }
+        }else{query = cliQuery;}
 
         std::cout << "Processing query" << std::endl;
 
@@ -178,7 +215,7 @@ void SuperSearch::performQuery()
                 break;
         }
         cout << std::endl;
-
+        if(!ui){return;}
         bool check = true;
         while (check)
         {
@@ -257,19 +294,22 @@ void SuperSearch::performQuery()
 
 void SuperSearch::saveIndexToDisk()
 {
-    system("clear");
+    if(ui){system("clear");}
     if (theIndex.accessIndex().words.isEmpty())
     {
         std::cout << "You haven't built an index yet!\n"
                   << std::endl;
         return;
     }
-    std::cout << "Writing Index to disk." << std::endl;
+    std::string indexFile = "./index.txt";
+    std::string docsFile = "./docs.txt";
+
+    std::cout << "Writing Index to disk in locations " << indexFile << " and " << docsFile << "." << std::endl;
 
     std::chrono::duration<double> time;
     auto start = std::chrono::high_resolution_clock::now();
 
-    theIndex.saveToDisk("./index.txt", "./docs.txt");
+    theIndex.saveToDisk(indexFile, docsFile);
 
     auto end = std::chrono::high_resolution_clock::now();
     time = end - start;

@@ -11,12 +11,14 @@ int main(int argc, char **argv)
         CatchTests();
         return 0;
     }
-    else if(argc == 2){
-    SuperSearch search(argv[1]);
-    search.startUI();
+    if(argc == 2){
+        SuperSearch search(argv[1]);
+    }
+    else if(argc == 3){
+    SuperSearch search(argv[1], argv[2]);
     }
     else{
-    cout << argv[1] << "not implemented";
+    cout << argv[1] << "has too many args!";
     cout << "Usage:\n"
          << "\tIndex all files in <directory> and store the index in one or several files:\n"
          << "\tsupersearch index <directory>\n\n"
