@@ -51,19 +51,12 @@ private:
 public:
     Document_Parser(Index &, wordMap &);
     ~Document_Parser();
-
     size_t processDocuments(std::string);
-
     void buildDocument(const std::string &);
-
     Documents &getDocs();
-
     void saveDocsToDisk(std::string);
-
     void loadDocsFromDisk(std::string);
-
     std::string getStats();
-
     void printDoc(std::string);
 };
 

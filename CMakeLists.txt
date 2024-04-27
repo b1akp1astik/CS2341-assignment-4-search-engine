@@ -28,7 +28,7 @@ target_link_libraries(supersearch porter2-stemmer)
 include(CTest)
 add_executable(tests_avl tree/avl_tests.cpp)
 add_test(NAME TestAVL COMMAND tests_avl)
-add_executable(tests_index database/database_tests.cpp)
+add_executable(tests_index database/database_tests.cpp database/index_handler.cpp database/document_parser.cpp utils/utils.cpp)
 add_test(NAME TestIndex COMMAND tests_index)
 target_link_libraries(tests_index porter2-stemmer)
 

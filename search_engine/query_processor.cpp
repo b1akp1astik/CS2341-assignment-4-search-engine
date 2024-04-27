@@ -19,6 +19,7 @@ void Query_Processor::processQuery(std::string query)
     {
         if (word[0] == '~')
         {
+            word = word.substr(1);
             continue;
         }
         else if (word[3] == ':' || word[6] == ':')
