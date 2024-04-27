@@ -11,7 +11,7 @@ set(CMAKE_VERBOSE_MAKEFILE ON)
 add_compile_options(-Wall -Wextra -pedantic)
 
 add_executable(rapidJSONExample rapidJSONExample.cpp)
-add_executable(supersearch main.cpp tree/avl_tree.h catch2/catch_tests.cpp search_engine/SuperSearch.h)
+add_executable(supersearch main.cpp tree/avl_tree.h catch2/catch_tests.cpp catch2/catch_tests.h search_engine/SuperSearch.cpp search_engine/SuperSearch.h database/index_handler.cpp database/index_handler.h database/document_parser.cpp database/document_parser.h search_engine/query_processor.cpp search_engine/query_processor.h utils/utils.cpp utils/utils.h)
 
 
 # this makes sure we also link rapidjson

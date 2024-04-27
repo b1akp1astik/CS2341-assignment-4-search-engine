@@ -10,54 +10,14 @@
 
 namespace utils {
 
-    void toLower(std::string &s)
-{
-    for (char &i : s)
-    {
-        i = tolower(i);
-    }
-}
+    void toLower(std::string &s);
 
-void strip(std::string &s)
-{
-    std::string newString;
-    for (auto &it : s)
-    {
-        if (std::isalpha(it))
-        {
-            newString += it;
-        }
-    }
-    s = newString;
-}
+    void strip(std::string &s);
 
-void clean(std::string &s)
-{
-    std::string newString;
-    for (char &it : s)
-    {
-        if (std::isalpha(it))
-        {
-            newString += tolower(it);
-        }
-    }
-    s = newString;
-}
+    void clean(std::string &s);
 
-void cleanSpec(std::string &s){
-    std::string newString;
-    for (char &it : s)
-    {
-        if (std::isalpha(it))
-        {
-            newString += tolower(it);
-        }
-        else if(it == '-' || it == ' ' || it == '_'){
-            newString += '-';
-        }
-    }
-    s = newString;
-}
+    void cleanSpec(std::string &s);
+
 
 }
 

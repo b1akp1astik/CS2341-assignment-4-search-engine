@@ -24,7 +24,5 @@ TEST_CASE("Check that the index works", "[index_handler.h]")
         time = end - start;
         std::cout << "Index Complete (this took " << time.count() * 1000 << " milliseconds)\n";
         testIndex.printStats();
-
-        testIndex.saveToDisk("../test.txt");
     }
 }
