@@ -15,12 +15,21 @@ void Query_Processor::processQuery(std::string query)
     std::istringstream iss(query);
     std::string word;
     std::unordered_map<std::string, double> results;
+    std::set<std::string> excludes;
     while (iss >> word)
     {
         if (word[0] == '~')
         {
             word = word.substr(1);
-            continue;
+            utils::clean(word);
+            if (theIndex->words.contains(word))
+            {
+                auto temp = theIndex->words[word];
+                for (const auto &pair : temp)
+                {
+                    excludes.insert(pair.first);
+                }
+            }
         }
         else if (word[3] == ':' || word[6] == ':')
         {
@@ -32,7 +41,8 @@ void Query_Processor::processQuery(std::string query)
                 {
                     results = theIndex->orgs[word];
                     double idf = log10(theDocs->size() / theIndex->orgs[word].size());
-                    for(auto &pair : results){
+                    for (auto &pair : results)
+                    {
                         pair.second *= idf;
                     }
                 }
@@ -46,7 +56,8 @@ void Query_Processor::processQuery(std::string query)
                 {
                     results = theIndex->people[word];
                     double idf = log10(theDocs->size() / theIndex->people[word].size());
-                    for(auto &pair : results){
+                    for (auto &pair : results)
+                    {
                         pair.second *= idf;
                     }
                 }
@@ -60,9 +71,10 @@ void Query_Processor::processQuery(std::string query)
             {
                 results = theIndex->words[word];
                 double idf = log10(theDocs->size() / theIndex->words[word].size());
-                    for(auto &pair : results){
-                        pair.second = (pair.second / double(theDocs->operator[](pair.first).wordCount)) * idf;
-                    }
+                for (auto &pair : results)
+                {
+                    pair.second = (pair.second / double(theDocs->operator[](pair.first).wordCount)) * idf;
+                }
             }
         }
         if (queryResults.empty())
@@ -82,6 +94,17 @@ void Query_Processor::processQuery(std::string query)
                 }
             }
             queryResults = intersection;
+            if (!(excludes.empty()))
+            {
+                for (const auto &uuid : excludes)
+                {
+                    auto it = queryResults.find(uuid);
+                    if (it != queryResults.end())
+                    {
+                        queryResults.erase(uuid);
+                    }
+                }
+            }
         }
     }
 }
@@ -104,7 +127,8 @@ vector<std::pair<json_article, double>> Query_Processor::searchResults()
     return results;
 }
 
-json_article Query_Processor::randomArticle(){
+json_article Query_Processor::randomArticle()
+{
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<int> dist(0, theDocs->size() - 1);

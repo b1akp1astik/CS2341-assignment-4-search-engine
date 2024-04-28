@@ -85,6 +85,7 @@ Explanation of what data structures are used where. For each, state
 - What are the features of your software?
 Features of Program:
 Able to build index from JSON file directory.
+functional not logic with ~
 Able to cache a built index as a .txt  file to disk and rebuild at any future time even after program close
 Word for word query searching that can check for Organizations and people detailed in document
 Randomized search - returns 1 random article ad infinitum
@@ -115,13 +116,14 @@ once the ui is started the use is very intuitive and instructions are clearly di
 you must build the index before searching but the ui will tell you that if you try to do anything else.
 
 for queries:
-you can enter words orgs and people in any order. for orgs you must enter as an example "ORGS:facebook" (you dont have to search for facebook) the "ORGS:" is case sensitive and there can not be any spaces. the colon ":" is required. for multi word orgs use "_" instead of spaces. for people you must enter "PEOPLE:taylor_swift" (you dont have to search taylor swift). the "PEOPLE:"is case sensitive and there cant be any spaces. the colon ":" is required. for multi word names use "_" instead of spaces. nothing else is case sensitive. anything seperated by a space will be treated as an and function.
+you can enter words orgs and people in any order. for orgs you must enter as an example "ORGS:facebook" (you dont have to search for facebook) the "ORGS:" is case sensitive and there can not be any spaces. the colon ":" is required. for multi word orgs use "_" instead of spaces. for people you must enter "PEOPLE:taylor_swift" (you dont have to search taylor swift). the "PEOPLE:"is case sensitive and there cant be any spaces. the colon ":" is required. for multi word names use "_" instead of spaces. nothing else is case sensitive. anything seperated by a space will be treated as an and function. there is also a not functionality. entering "~" at the start of any word will exclude any documents that it is present in from the search. this only works with words. you cant exclude ORGS or PEOPLE.
 
 - Some example queries with the results.
 ORG:facebook - should return all articles that contain the org facebook
 PEOPLE:taylor_swift - should return all articles that contain the person taylor swift
 big red horse - should return all articles that contain big and red and horse.
 ORG:facebook PEOPLE:cramer ftc - returns all articles thet contain the org facebook and the person cramer and the word ftc
+reuter ~share - this will return all docs that contain word reuter but not share
 
 
 query: taylor swift music 
@@ -211,6 +213,17 @@ what else can I help you with?
 3. Return to main menu
 Please enter a number: 
 
+query: reuter
+result:
+1. "BRIEF-Kewaunee Scientific Q3 Earnings Per Share $0.31 by Reuters Editorial
+2. "BRIEF-Francesca’s Sees Q4 2017 GAAP Earnings Per Share $0.07 To $0.11 by Reuters Editorial
+3. "BRIEF-Strax Ab Result For Period Jan 1 - Dec 31 2017 amounted to 0.03 Euros Per Share​ by Reuters Editorial
+4. "German firms doing business in UK gloomy about Brexit - survey by Reuters Editorial
+
+query: reuter ~share
+result:
+Displaying top 15 results: 
+1. "German firms doing business in UK gloomy about Brexit - survey by Reuters Editorial
 
 ### Performance
 - Provide statistics (word counts, timing, etc) for indexing all documents (or as many as you can in a reasonable amount of time).

@@ -8,6 +8,7 @@
 #include <sstream>
 #include <random>
 #include <unordered_map>
+#include <set>
 #include "../database/index.h"
 #include "../utils/utils.h"
 
